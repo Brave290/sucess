@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Success Scholars UTME Speed Test</title>
+<style>
+  /* system fonts — works offline on all devices */
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#07101e;--card:rgba(255,255,255,0.045);--border:rgba(255,255,255,0.09);
+    --blue:#1a4fd6;--blue2:#3a6ee8;--text:#d0e0f0;--muted:#506880;--accent:#f0c060;
+  }
+  body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden}
+  .glow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 55% 40% at 10% 5%,rgba(20,60,150,0.38) 0%,transparent 60%),
+               radial-gradient(ellipse 45% 45% at 90% 95%,rgba(100,30,180,0.14) 0%,transparent 60%)}
+  .wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 80px}
+  .screen{display:none}.screen.active{display:block}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+  .pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.74rem;font-weight:700}
+  .btn{border:none;border-radius:12px;padding:13px 26px;font-weight:700;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:.94rem;transition:transform .13s,opacity .13s}
+  .btn:hover{transform:scale(1.03)}.btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,#1a4fd6,#1038a0);color:#fff;box-shadow:0 4px 18px rgba(26,79,214,0.4)}
+  .btn-ghost{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#7090b0}
+  .btn-success{background:linear-gradient(135deg,#1a8a45,#0e5530);color:#fff}
+  .btn-danger{background:linear-gradient(135deg,#c02020,#8a1010);color:#fff}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+  input[type=text]{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);
+    border-radius:10px;padding:12px 16px;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    font-size:1rem;width:100%;outline:none;transition:border-color .2s}
+  input[type=text]:focus{border-color:var(--blue2)}
+  input[type=text]::placeholder{color:#405070}
+  .progress-bar{height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-bottom:20px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#1a4fd6,#5090ff);border-radius:3px;transition:width .3s}
+  .timer{font-size:1.3rem;font-weight:800;background:rgba(0,0,0,0.3);padding:6px 16px;border-radius:9px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .timer.warning{color:#fbbf24}.timer.danger{color:#f87171}.timer.ok{color:#4ade80}
+  .option-btn{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+    border-radius:11px;padding:12px 16px;text-align:left;cursor:pointer;color:#8090b0;
+    font-size:.93rem;display:flex;align-items:center;gap:11px;transition:all .12s;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;margin-bottom:8px}
+  .option-btn:hover{background:rgba(255,255,255,0.07);color:#b0c8e8}
+  .option-btn.selected{background:rgba(26,79,214,0.2);border:1.5px solid #3a6ee8;color:#80b4ff}
+  .option-btn.correct{background:rgba(74,222,128,0.12);border:1.5px solid #4ade80;color:#4ade80}
+  .option-btn.wrong{background:rgba(248,113,113,0.12);border:1.5px solid #f87171;color:#f87171}
+  .option-letter{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.76rem;font-weight:700}
+  .qgrid{display:flex;flex-wrap:wrap;gap:5px}
+  .qnum{width:30px;height:30px;border-radius:7px;font-size:.7rem;font-weight:700;cursor:pointer;
+    border:1px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.04);color:#4a6070;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;transition:all .12s}
+  .qnum.answered{background:rgba(74,222,128,0.12);color:#4ade80}
+  .qnum.current{border:2px solid #3a6ee8;background:rgba(26,79,214,0.4);color:#80b4ff}
+  .qnum.flagged{color:#f09632}
+  .sub-bar{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-top:9px}
+  .sub-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+  /* Leaderboard */
+  .lb-row{display:flex;align-items:center;gap:12px;padding:13px 16px;
+    background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+    border-radius:12px;margin-bottom:8px;transition:background .15s}
+  .lb-row:hover{background:rgba(255,255,255,0.07)}
+  .lb-rank{font-size:1.2rem;width:34px;text-align:center;flex-shrink:0}
+  .lb-name{flex:1;font-weight:700;font-size:.92rem}
+  .lb-score{font-weight:800;font-size:.95rem}
+  .lb-meta{font-size:.75rem;color:#506880;margin-top:2px}
+  .medal-1{color:#f0c060}.medal-2{color:#c0c8d8}.medal-3{color:#c08050}
+  .tabs{display:flex;gap:8px;margin-bottom:24px}
+  .tab{padding:9px 20px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.88rem;
+    border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#7090b0;transition:all .15s}
+  .tab.active{background:rgba(26,79,214,0.25);border-color:#3a6ee8;color:#90b8ff}
+  .ring-svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+  @media(max-width:480px){
+    .wrap{padding:0 12px 60px}
+    h1{font-size:2rem!important}
+    .btn{padding:11px 18px;font-size:.88rem}
+    .timer{font-size:1.1rem}
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="s-home" class="screen active" style="padding-top:56px;text-align:center">
+  <div class="pill" style="background:rgba(26,79,214,0.18);color:#6090e0;border:1px solid rgba(26,79,214,0.35);margin-bottom:20px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 16px">Success Scholars</div>
+  <h1 style="font-size:clamp(2rem,7vw,3.5rem);font-weight:900;letter-spacing:-.03em;margin-bottom:14px;line-height:1.1;background:linear-gradient(135deg,#c8e0ff 10%,#7ab2f5 55%,#b090ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Success Scholars<br>UTME Speed Test</h1>
+  <p style="color:var(--muted);font-size:1rem;max-width:400px;margin:0 auto 40px">11 subjects · 60 English + 40 per subject · 1-hour timed exam · Leaderboard · Explanations</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:44px">
+    <div class="card" style="padding:16px;min-width:88px;flex:1 1 80px;max-width:130px;text-align:center"><div style="font-size:22px;margin-bottom:5px">📚</div><div style="font-size:.75rem;font-weight:700;color:#7098c0">11 Subjects</div></div>
+    <div class="card" style="padding:16px;min-width:88px;flex:1 1 80px;max-width:130px;text-align:center"><div style="font-size:22px;margin-bottom:5px">⏱️</div><div style="font-size:.75rem;font-weight:700;color:#7098c0">1 Hour Exam</div></div>
+    <div class="card" style="padding:16px;min-width:88px;flex:1 1 80px;max-width:130px;text-align:center"><div style="font-size:22px;margin-bottom:5px">🏆</div><div style="font-size:.75rem;font-weight:700;color:#7098c0">Leaderboard</div></div>
+    <div class="card" style="padding:16px;min-width:88px;flex:1 1 80px;max-width:130px;text-align:center"><div style="font-size:22px;margin-bottom:5px">💡</div><div style="font-size:.75rem;font-weight:700;color:#7098c0">Explanations</div></div>
+  </div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="goSetup()" style="font-size:1rem;padding:15px 44px">Start Practice →</button>
+    <button class="btn btn-ghost" onclick="goLeaderboard()">🏆 Leaderboard</button>
+  </div>
+  <div style="margin-top:48px;text-align:left">
+    <div style="font-size:.7rem;color:#304050;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:12px">All Subjects</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px" id="home-subjects"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ NAME ENTRY ═══════════════ -->
+<div id="s-name" class="screen" style="padding-top:60px;max-width:440px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:32px">
+    <div style="font-size:40px;margin-bottom:12px">✏️</div>
+    <h2 style="font-size:1.7rem;font-weight:900;margin-bottom:8px">Enter Your Name</h2>
+    <p style="color:var(--muted);font-size:.9rem">Your name will appear on the leaderboard after the exam.</p>
+  </div>
+  <input type="text" id="student-name" placeholder="e.g. Chidi Okafor" maxlength="30" style="margin-bottom:16px" onkeydown="if(event.key==='Enter')confirmName()"/>
+  <button class="btn btn-primary" onclick="confirmName()" style="width:100%;padding:14px">Continue →</button>
+  <button class="btn btn-ghost" onclick="show('s-setup')" style="width:100%;padding:12px;margin-top:8px">← Back</button>
+</div>
+
+<!-- ═══════════════ SETUP ═══════════════ -->
+<div id="s-setup" class="screen" style="padding-top:36px">
+  <button class="btn btn-ghost" onclick="show('s-home')" style="padding:7px 14px;font-size:.82rem;margin-bottom:26px">← Home</button>
+  <h2 style="font-size:1.75rem;font-weight:900;margin-bottom:4px">Configure Your Exam</h2>
+  <p style="color:var(--muted);margin-bottom:28px;font-size:.9rem">Select subjects · English: 60 questions · Others: 40 questions each · 1-hour timer</p>
+  <div style="margin-bottom:28px">
+    <div style="font-size:.7rem;color:#507090;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:12px">Choose Subjects — <span id="sub-count">0</span>/4</div>
+    <div id="subject-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px"></div>
+  </div>
+  <div class="card" style="margin-bottom:22px;display:flex;gap:14px;align-items:center;background:rgba(26,79,214,0.08);border-color:rgba(26,79,214,0.2)">
+    <span style="font-size:24px">⏱️</span>
+    <div><div style="font-weight:700;color:#80b0ff;margin-bottom:2px">Timed Mode — 1 Hour</div>
+    <div style="font-size:.82rem;color:#4a6080">Simulates real JAMB UTME. Auto-submits when time expires.</div></div>
+  </div>
+  <div id="exam-summary" style="display:none" class="card" style="margin-bottom:18px;background:rgba(74,222,128,0.06);border-color:rgba(74,222,128,0.15)"></div>
+  <button id="start-btn" class="btn btn-primary" onclick="goName()" style="width:100%;padding:15px;font-size:.98rem" disabled>Select at least one subject</button>
+</div>
+
+<!-- ═══════════════ EXAM ═══════════════ -->
+<div id="s-exam" class="screen" style="padding-top:14px">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:8px;flex-wrap:wrap;padding:12px 18px">
+    <span style="font-size:.8rem;color:var(--muted)">Q <strong id="q-num" style="color:var(--text);font-size:.9rem">1</strong>/<span id="q-total">0</span></span>
+    <span id="timer-display" class="timer ok">⏱ 40:00</span>
+    <span style="font-size:.78rem"><span id="ans-count" style="color:#4ade80">✓0</span> · <span id="unans-count" style="color:#f87171">○0</span></span>
+  </div>
+  <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:0%"></div></div>
+  <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <span id="q-subject-tag" class="pill" style="background:rgba(96,144,224,0.15);color:#6090e0;border:1px solid rgba(96,144,224,0.3)"></span>
+    <span id="flagged-tag" class="pill" style="background:rgba(240,150,50,0.15);color:#f09632;border:1px solid rgba(240,150,50,0.3);display:none">🚩 Flagged</span>
+  </div>
+  <div id="q-text" class="card" style="font-size:1.02rem;line-height:1.75;margin-bottom:16px;border-color:rgba(255,255,255,0.11)"></div>
+  <div id="options-container"></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+    <button id="flag-btn" class="btn btn-ghost" onclick="toggleFlag()" style="padding:9px 14px;font-size:.82rem">🚩 Flag</button>
+    <div style="display:flex;gap:8px">
+      <button id="prev-btn" class="btn btn-ghost" onclick="prevQ()" style="padding:9px 18px;font-size:.85rem" disabled>← Prev</button>
+      <button id="next-btn" class="btn btn-primary" onclick="nextQ()" style="padding:9px 20px;font-size:.85rem">Next →</button>
+      <button id="submit-btn" class="btn btn-success" onclick="confirmSubmit()" style="padding:9px 20px;font-size:.85rem;display:none">Submit ✓</button>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:16px">
+    <div style="font-size:.7rem;color:#354555;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:10px">Jump to Question</div>
+    <div id="q-grid" class="qgrid"></div>
+    <div style="margin-top:8px;display:flex;gap:14px;font-size:.71rem;color:#354555;flex-wrap:wrap">
+      <span style="color:#4ade80">● Answered</span><span>● Unanswered</span><span style="color:#f09632">🚩 Flagged</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULT ═══════════════ -->
+<div id="s-result" class="screen" style="padding-top:40px">
+  <div style="text-align:center;margin-bottom:32px">
+    <div style="font-size:.7rem;color:#354555;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:18px">Exam Complete</div>
+    <div style="display:flex;justify-content:center;margin-bottom:14px">
+      <svg id="score-ring" width="140" height="140" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+        <circle id="ring-arc" cx="60" cy="60" r="46" fill="none" stroke="#4ade80" stroke-width="10"
+          stroke-dasharray="0 289" stroke-linecap="round" transform="rotate(-90 60 60)" style="transition:stroke-dasharray 1.2s ease"/>
+        <text id="ring-pct" x="60" y="54" text-anchor="middle" fill="#4ade80" font-size="21" font-weight="900">0%</text>
+        <text x="60" y="70" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="9">MARKS</text>
+      </svg>
+    </div>
+    <h2 id="result-title" style="font-size:1.7rem;font-weight:900;margin-bottom:6px"></h2>
+    <p id="result-sub" style="color:var(--muted);margin-bottom:6px"></p>
+    <p id="result-msg" style="font-weight:700;font-size:.9rem"></p>
+  </div>
+  <div id="subject-breakdown" style="margin-bottom:28px"></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap">
+    <button class="btn btn-ghost" onclick="goReview()" style="flex:1;text-align:center">📋 Review</button>
+    <button class="btn btn-primary" onclick="goSetup()" style="flex:1;text-align:center">🔄 Retake</button>
+    <button class="btn btn-ghost" onclick="show('s-home')" style="flex:1;text-align:center">🏠 Home</button>
+  </div>
+</div>
+
+<!-- ═══════════════ REVIEW ═══════════════ -->
+<div id="s-review" class="screen" style="padding-top:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <button class="btn btn-ghost" onclick="show('s-result')" style="padding:7px 13px;font-size:.8rem">← Results</button>
+    <span style="font-size:.8rem;color:var(--muted)">Review <span id="rev-cur">1</span>/<span id="rev-total">0</span></span>
+  </div>
+  <div id="rev-tags" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap"></div>
+  <div id="rev-question" class="card" style="font-size:1rem;line-height:1.72;margin-bottom:14px"></div>
+  <div id="rev-options"></div>
+  <div id="rev-explanation" style="background:rgba(80,130,200,0.07);border:1px solid rgba(80,130,200,0.18);border-radius:13px;padding:16px;margin-bottom:22px">
+    <div style="font-size:.7rem;color:#5080c0;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px">💡 Explanation</div>
+    <div id="rev-exp-text" style="font-size:.9rem;color:#a0c0e0;line-height:1.65"></div>
+  </div>
+  <div style="display:flex;gap:9px">
+    <button id="rev-prev" class="btn btn-ghost" onclick="revMove(-1)" style="flex:1" disabled>← Prev</button>
+    <button id="rev-next" class="btn btn-primary" onclick="revMove(1)" style="flex:1">Next →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ LEADERBOARD ═══════════════ -->
+<div id="s-leaderboard" class="screen" style="padding-top:36px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-size:1.7rem;font-weight:900;margin-bottom:4px">🏆 Leaderboard</h2>
+      <p style="color:var(--muted);font-size:.85rem">Top scores from all students</p>
+    </div>
+    <button class="btn btn-ghost" onclick="show('s-home')" style="padding:9px 16px;font-size:.85rem">← Home</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="setLbTab('all',this)">All Time</div>
+    <div class="tab" onclick="setLbTab('today',this)">Today</div>
+  </div>
+  <div id="lb-loading" style="text-align:center;padding:40px;color:var(--muted)">Loading scores…</div>
+  <div id="lb-list"></div>
+  <div id="lb-empty" style="display:none;text-align:center;padding:48px 20px">
+    <div style="font-size:48px;margin-bottom:16px">📭</div>
+    <div style="color:var(--muted);font-size:.95rem">No scores yet. Be the first to take the exam!</div>
+  </div>
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const SUBJECTS = ["English Language","Mathematics","Biology","Chemistry","Physics","Literature","Government","Economics","Commerce","IRS","CRS"];
+const ICONS = {"English Language":"📝","Mathematics":"📐","Biology":"🧬","Chemistry":"⚗️","Physics":"⚛️","Literature":"📖","Government":"🏛️","Economics":"📊","Commerce":"🏪","IRS":"☪️","CRS":"✝️"};
+
+const ALL_Q = {
+"English Language":[
+  {q:"Choose the word nearest in meaning to GARRULOUS",o:["Talkative","Silent","Brave","Lazy"],a:0,e:"Garrulous means excessively talkative."},
+  {q:"Identify the correctly spelled word:",o:["Accomodate","Acommodate","Accommodate","Acomodate"],a:2,e:"Accommodate — two c's and two m's."},
+  {q:"What figure of speech is: 'The wind whispered through the trees'?",o:["Simile","Metaphor","Personification","Hyperbole"],a:2,e:"Personification — giving the wind the human ability to whisper."},
+  {q:"Select the antonym of BENEVOLENT:",o:["Kind","Generous","Malevolent","Charitable"],a:2,e:"Malevolent means wishing evil — the direct opposite of benevolent."},
+  {q:"Choose the correct option: She __ to school every day.",o:["go","goes","gone","going"],a:1,e:"Third-person singular subject takes 's' — 'goes'."},
+  {q:"A word that modifies a noun is called a/an:",o:["Adverb","Verb","Adjective","Conjunction"],a:2,e:"An adjective describes or modifies a noun."},
+  {q:"Identify the passive voice:",o:["She sang a song","A song was sung by her","They are singing","He sings daily"],a:1,e:"'A song was sung by her' — subject receives the action."},
+  {q:"The plural of 'ox' is:",o:["Oxes","Oxen","Ox","Oxs"],a:1,e:"Ox has an irregular plural: oxen."},
+  {q:"'To burn the midnight oil' means:",o:["To set fire to oil","To study or work late","To waste fuel","To cook at night"],a:1,e:"This idiom means to work or study late into the night."},
+  {q:"Correct question tag: She is beautiful, __?",o:["is she","isn't she","wasn't she","aren't she"],a:1,e:"Positive statement takes negative tag: 'isn't she'."},
+  {q:"In the sentence 'The committee has made its decision', 'committee' is:",o:["A plural noun","A collective noun used as singular","A compound noun","An abstract noun"],a:1,e:"'Committee' is a collective noun acting as a singular unit."},
+  {q:"Choose the word that best completes: 'The lecture was so __ that students struggled to follow.'",o:["lucid","abstruse","coherent","explicit"],a:1,e:"'Abstruse' means difficult to understand."},
+  {q:"Identify the sentence with correct use of the subjunctive mood:",o:["If he was here, he would help.","I wish she was taller.","If I were you, I would apologise.","She acts as if she is the boss."],a:2,e:"Subjunctive uses 'were' in hypothetical conditions: 'If I were you...'"},
+  {q:"Which of these is an example of synecdoche?",o:["The wind howled angrily","He has many mouths to feed","Life is a journey","She is as brave as a lion"],a:1,e:"'Mouths' represents people (dependants) — part represents the whole."},
+  {q:"SYCOPHANT is closest in meaning to:",o:["A flatterer who seeks favour","An expert in psychology","A musical instrument","A truthful person"],a:0,e:"A sycophant uses flattery to gain favour from those in power."},
+  {q:"Choose the sentence with a dangling modifier:",o:["Running to catch the bus, John dropped his bag.","Having finished the exam, the papers were collected.","After eating lunch, she felt refreshed.","While driving, he heard the news."],a:1,e:"'Having finished the exam' has no logical subject — the papers didn't finish the exam."},
+  {q:"The rhetorical device in 'O Death, where is thy sting?' is:",o:["Apostrophe","Irony","Litotes","Oxymoron"],a:0,e:"Apostrophe is the direct address of an absent or abstract entity."},
+  {q:"Select the word with a prefix meaning 'against':",o:["Prognosis","Antidote","Subtitle","Circumvent"],a:1,e:"'Anti-' means against. An antidote works against poison."},
+  {q:"Which sentence contains a misplaced modifier?",o:["She almost drove her children to school every day.","The teacher explained the lesson clearly.","They quietly entered the library.","He carefully read every chapter."],a:0,e:"'Almost' modifies 'drove' but should modify 'every day'."},
+  {q:"'Whom' in 'To whom did you give the letter?' is in the:",o:["Nominative case","Objective case","Possessive case","Reflexive pronoun"],a:1,e:"'Whom' is the objective/accusative case — indirect object of 'give'."},
+  {q:"EPHEMERAL most nearly means:",o:["Permanent","Lasting only a short time","Spiritual","Mysterious"],a:1,e:"Ephemeral means short-lived, lasting only a day."},
+  {q:"Which sentence correctly uses a semicolon?",o:["I wanted to go; but I was tired.","She studied hard; she passed the exam.","He bought apples; and oranges.","They left early; because it was raining."],a:1,e:"A semicolon joins two independent clauses without a conjunction."},
+  {q:"'The classroom was a zoo during the exam.' This is:",o:["Simile","Personification","Metaphor","Hyperbole"],a:2,e:"Metaphor — direct comparison without 'like' or 'as'."},
+  {q:"In 'Neither the students nor the teacher was present', the verb agrees with:",o:["The students","The teacher","Both equally","The sentence as a whole"],a:1,e:"With 'neither...nor', verb agrees with the nearer noun — 'teacher' (singular)."},
+  {q:"LOQUACIOUS means:",o:["Reserved and shy","Very talkative","Logically minded","Easily angered"],a:1,e:"Loquacious means tending to talk a great deal."},
+  {q:"Choose the correctly punctuated sentence:",o:["Its a dogs life.","It's a dog's life.","Its a dog's life.","It's a dogs' life."],a:1,e:"'It's' = it is; 'dog's' = belonging to one dog."},
+  {q:"'To read between the lines' means:",o:["To read slowly","To understand the hidden meaning","To skip paragraphs","To summarise a text"],a:1,e:"This idiom means to find meaning that is not explicitly stated."},
+  {q:"Which is an example of assonance?",o:["Peter Piper picked a peck","The cat sat on the flat mat","The moon shone on the stone","Silently, softly, she slipped away"],a:2,e:"Assonance — repetition of vowel sounds. 'Moon', 'shone', 'stone' share the long 'o' sound."},
+  {q:"The plural of 'criterion' is:",o:["Criterions","Criterias","Criteria","Criterieons"],a:2,e:"'Criterion' is Greek-origin. Its correct plural is 'criteria'."},
+  {q:"Which sentence correctly uses 'fewer' vs 'less'?",o:["There are less students today.","I have fewer money than him.","She made fewer mistakes than before.","He has less friends than me."],a:2,e:"'Fewer' is for countable nouns (mistakes); 'less' for uncountable (money)."},
+  {q:"The word OBSTINATE means:",o:["Generous","Stubborn and refusing to change","Fearless","Highly intelligent"],a:1,e:"Obstinate means stubbornly refusing to change one's position or opinion."},
+  {q:"'The pen is mightier than the sword' is an example of:",o:["Simile","Metaphor","Litotes","Personification"],a:1,e:"This is a metaphor comparing the power of writing to physical force."},
+  {q:"Identify the correctly used pronoun: 'Between you and __, there is no secret.'",o:["I","me","myself","we"],a:1,e:"'Between' is a preposition requiring the objective case — 'me', not 'I'."},
+  {q:"VERBOSE means:",o:["Precise and brief","Using more words than necessary","Visually descriptive","Verbally aggressive"],a:1,e:"Verbose means using too many words; wordy."},
+  {q:"A speech or piece of writing that praises someone who has died is called:",o:["Elegy","Eulogy","Dirge","Epitaph"],a:1,e:"A eulogy is a speech of praise delivered at a funeral or memorial service."},
+  {q:"Choose the sentence in the future perfect tense:",o:["She will sing.","She will have sung by noon.","She is singing.","She sang yesterday."],a:1,e:"Future perfect = will have + past participle. 'She will have sung by noon.'"},
+  {q:"The word AMBIGUOUS means:",o:["Clearly stated","Having more than one possible meaning","Extremely large","Filled with ambition"],a:1,e:"Ambiguous means open to more than one interpretation; unclear."},
+  {q:"Which sentence uses the gerund correctly?",o:["To swim is her hobby.","Swimming is her hobby.","She swims as a hobby.","Swim is her hobby."],a:1,e:"A gerund is a verb form ending in -ing used as a noun: 'Swimming is her hobby.'"},
+  {q:"INDIGENOUS most nearly means:",o:["Foreign","Native to a place","Recently introduced","Widely distributed"],a:1,e:"Indigenous means originating or occurring naturally in a particular area."},
+  {q:"'A blessing in disguise' means:",o:["A hidden curse","Something good that seemed bad at first","A religious miracle","An unexpected gift"],a:1,e:"A blessing in disguise is something that appears negative but turns out to be beneficial."},
+  {q:"Identify the oxymoron:",o:["As cold as ice","The sweet sorrow of parting","She cried a river","Time flies"],a:1,e:"An oxymoron combines contradictory terms — 'sweet sorrow' is both pleasant and painful."},
+  {q:"Which part of speech is the underlined word: 'She runs QUICKLY.'",o:["Adjective","Noun","Adverb","Verb"],a:2,e:"'Quickly' modifies the verb 'runs' — it is an adverb."},
+  {q:"The word NONCHALANT means:",o:["Extremely excited","Casually calm and unconcerned","Deeply worried","Fiercely competitive"],a:1,e:"Nonchalant means feeling or appearing casually unconcerned."},
+  {q:"Which is correct? 'Everyone must bring __ own textbook.'",o:["their","his","its","our"],a:0,e:"'Everyone' is grammatically singular but 'their' is widely accepted as a singular pronoun to avoid gender bias."},
+  {q:"A paradox is a statement that:",o:["Uses exaggeration","Seems contradictory but may be true","Directly addresses an absent person","Compares using 'like' or 'as'"],a:1,e:"A paradox appears self-contradictory but contains a possible truth. E.g. 'Less is more.'"},
+  {q:"The suffix '-ology' means:",o:["Fear of","Relating to sound","The study of","Against"],a:2,e:"'-ology' comes from Greek 'logos' meaning study/knowledge — e.g. biology, psychology."},
+  {q:"DILETTANTE most nearly means:",o:["An expert craftsman","A person with superficial interest in an art","A dedicated professional","A fierce critic"],a:1,e:"A dilettante dabbles in arts or fields without serious commitment or depth of knowledge."},
+  {q:"Choose the correct form: 'She insisted that he __ on time.'",o:["is","was","be","were"],a:2,e:"After verbs of insisting, demanding, etc., the subjunctive form 'be' is used."},
+  {q:"Litotes is a figure of speech that involves:",o:["Obvious exaggeration","Understatement using negation","Direct comparison","Repetition of initial sounds"],a:1,e:"Litotes uses understatement via negation: 'not bad' to mean 'quite good'."},
+  {q:"The word MAGNANIMOUS means:",o:["Boastful and proud","Very large in size","Generous in forgiving; noble","Easily angered"],a:2,e:"Magnanimous means generous, especially in forgiving an enemy or opponent."},
+  {q:"'All that glitters is not gold' is an example of:",o:["Alliteration","Proverb","Apostrophe","Onomatopoeia"],a:1,e:"This is a proverb — a short, well-known saying expressing a general truth."},
+  {q:"Which sentence is in the conditional mood?",o:["She runs every morning.","Run faster!","If it rains, we will stay inside.","She was running."],a:2,e:"Conditional mood expresses a condition and its result: 'If... then...'"},
+  {q:"The device used when a writer interrupts a narrative to return to earlier events is:",o:["Foreshadowing","Flashback","Flash-forward","Stream of consciousness"],a:1,e:"A flashback interrupts the chronological narrative to revisit earlier events."},
+  {q:"TACITURN means:",o:["Very talkative","Reserved and saying little","Aggressive","Easily excited"],a:1,e:"Taciturn describes a person who habitually says very little."},
+  {q:"The prefix 'mal-' means:",o:["Good","Bad or wrongly","Before","Again"],a:1,e:"'Mal-' means bad or wrongly — e.g. malfunction, malnutrition, malice."},
+  {q:"Which of these contains an error in subject-verb agreement?",o:["The team is playing well.","Mathematics is difficult.","The news are bad today.","Physics requires practice."],a:2,e:"'News' is uncountable — it takes a singular verb: 'The news IS bad today.'"},
+  {q:"ZENITH most nearly means:",o:["The lowest point","The highest point","A state of confusion","A type of star"],a:1,e:"Zenith means the highest point reached by a celestial body or the peak of achievement."},
+  {q:"A group of lions is called a:",o:["Pack","Herd","Pride","Colony"],a:2,e:"The collective noun for a group of lions is a 'pride'."},
+  {q:"The word AMBIVALENT means:",o:["Completely certain","Having mixed or contradictory feelings","Deeply emotional","Very aggressive"],a:1,e:"Ambivalent means having simultaneous conflicting feelings toward something."},
+  {q:"In reported speech, 'She said, I am happy' becomes:",o:["She said she is happy.","She said she was happy.","She said she will be happy.","She said she has been happy."],a:1,e:"Direct to reported speech: present tense shifts to past — 'am' becomes 'was'."},
+  {q:"IMPECUNIOUS most nearly means:",o:["Extremely rude","Having very little money","Highly educated","Lacking patience"],a:1,e:"Impecunious means having very little or no money; poor."},
+  {q:"Choose the word opposite in meaning to ELOQUENT:",o:["Articulate","Incoherent","Persuasive","Fluent"],a:1,e:"Eloquent means fluent and persuasive. Its antonym is incoherent — unclear and hard to follow."},
+  {q:"'Killing two birds with one stone' means:",o:["Being violent","Achieving two goals with one action","Wasting effort","Multi-tasking ineffectively"],a:1,e:"This idiom means accomplishing two objectives with a single action."},
+  {q:"An EULOGY is delivered at:",o:["A wedding","A graduation","A funeral or memorial service","A political rally"],a:2,e:"A eulogy is a speech praising someone who has recently died."},
+  {q:"The word SANGUINE means:",o:["Sad and gloomy","Optimistic, especially in a difficult situation","Aggressive","Bloodthirsty"],a:1,e:"Sanguine means optimistic or positive, especially in a challenging situation."},
+  {q:"Which sentence correctly uses the comma?",o:["She bought apples, and, oranges.","However she tried, she failed.","However, she tried her best.","She tried however hard."],a:2,e:"Conjunctive adverbs like 'however' at the start of a clause take a comma after them."},
+  {q:"LACONIC most nearly means:",o:["Using very few words","Highly enthusiastic","Lacking direction","Speaking loudly"],a:0,e:"Laconic means brief and concise in speech or expression."},
+  {q:"Which of the following is an example of alliteration?",o:["She sells seashells by the seashore.","The moon rose slowly.","Time flies like an arrow.","All good things must end."],a:0,e:"Alliteration is the repetition of initial consonant sounds: 'S-s-s-s-s' in 'she sells seashells...'"},
+  {q:"The word FRUGAL means:",o:["Wasteful","Economical and avoiding waste","Generous","Dishonest"],a:1,e:"Frugal means being careful with money and avoiding waste."},
+  {q:"'She has a heart of stone.' This is an example of:",o:["Simile","Personification","Metaphor","Allusion"],a:2,e:"Metaphor — directly comparing her heart to stone without using 'like' or 'as'."},
+  {q:"GREGARIOUS most nearly means:",o:["Withdrawn and antisocial","Fond of company; sociable","Aggressive","Forgetful"],a:1,e:"Gregarious means enjoying the company of others; sociable."},
+  {q:"The past participle of 'arise' is:",o:["Arised","Arose","Arisen","Arising"],a:2,e:"The irregular past participle of 'arise' is 'arisen'. (arise → arose → arisen)"},
+  {q:"PRUDENT most nearly means:",o:["Reckless","Acting with care and thought for the future","Extremely talented","Proud"],a:1,e:"Prudent means showing good judgement; careful about the future."},
+  {q:"A rhetorical question is asked to:",o:["Get a specific answer","Create dramatic effect, not to receive a literal answer","Confuse the audience","Begin a conversation"],a:1,e:"A rhetorical question is posed for effect and does not expect a literal answer."},
+  {q:"The word REDUNDANT in language means:",o:["Essential","Unnecessarily repetitive or superfluous","Precise","Technical"],a:1,e:"Redundant language includes unnecessary repetition: 'free gift' (a gift is always free)."},
+  {q:"Which of these sentences uses the apostrophe correctly?",o:["The dog wagged it's tail.","The childrens' books were lost.","The women's meeting was postponed.","Its' raining outside."],a:2,e:"'Women's' — the apostrophe before 's' shows possession by women (irregular plural)."},
+  {q:"INSOLENT most nearly means:",o:["Obedient","Showing rude disrespect","Timid","Deeply learned"],a:1,e:"Insolent means rude and disrespectful, especially toward someone in authority."},
+  {q:"The figure of speech in 'The stars danced in the sky' is:",o:["Simile","Hyperbole","Personification","Irony"],a:2,e:"Personification — stars are given the human ability to dance."},
+  {q:"Choose the correct sentence:",o:["Each of the boys have a pen.","Each of the boys has a pen.","Each of the boys had have a pen.","Each of the boys are having a pen."],a:1,e:"'Each' is singular — it takes a singular verb: 'has'."},
+  {q:"The word CACOPHONY means:",o:["A pleasant sound","A harsh, discordant mixture of sounds","A type of poem","Complete silence"],a:1,e:"Cacophony is an unpleasant mixture of harsh sounds (opposite of euphony)."},
+  {q:"MAGNIFY most nearly means:",o:["Reduce","Make something appear larger or more important","Destroy","Simplify"],a:1,e:"To magnify means to make something appear larger or to exaggerate its importance."},
+  {q:"'He bit off more than he could chew' means:",o:["He ate too much","He took on more responsibility than he could handle","He was greedy","He wasted food"],a:1,e:"This idiom means taking on more than one is capable of managing."},
+  {q:"Choose the sentence with correct use of 'lay' vs 'lie':",o:["Go and lay down for a rest.","He laid the book on the table.","The hen lied an egg.","She lies her coat on the chair."],a:1,e:"'Lay' (past tense of 'lay') requires a direct object — 'he laid the book'. 'Lie' (recline) doesn't need an object."},
+  {q:"The word TEMERITY means:",o:["Great caution","Excessive confidence or boldness; audacity","Generosity","Intelligence"],a:1,e:"Temerity means excessive and reckless boldness or confidence."},
+  {q:"Which of the following is NOT a conjunction?",o:["Although","Because","Therefore","Swiftly"],a:3,e:"'Swiftly' is an adverb. Although, because, and therefore are conjunctions."},
+  {q:"PANACEA most nearly means:",o:["A type of medicine for one disease","A solution for all problems","A dangerous poison","A form of treatment"],a:1,e:"A panacea is a solution or remedy for all difficulties or diseases."},
+  {q:"The sentence 'He is a dark horse' is an example of:",o:["Metaphor","Simile","Idiom","Hyperbole"],a:2,e:"'Dark horse' is an idiomatic expression meaning someone who achieves unexpected success."},
+  {q:"DILAPIDATED most nearly means:",o:["Newly built","In a state of disrepair through neglect","Extremely expensive","Highly decorative"],a:1,e:"Dilapidated means in a state of ruin or disrepair, especially due to neglect."},
+  {q:"Choose the correct spelling:",o:["Recomend","Recommend","Reccommend","Rekommend"],a:1,e:"Recommend — one 'c', double 'm'. 'I recommend this book.'"},
+  {q:"Which sentence is in the pluperfect (past perfect) tense?",o:["She had eaten before he arrived.","She ate before he arrived.","She was eating when he arrived.","She will eat before he arrives."],a:0,e:"Past perfect = had + past participle. 'She had eaten' — action completed before another past event."},
+  {q:"PENULTIMATE means:",o:["First in a series","Last in a series","Second to last","Third from last"],a:2,e:"Penultimate means second from the last. The penultimate letter of 'alphabet' is 'e'."},
+  {q:"The figure of speech in 'The hissing of the snake froze them' is:",o:["Simile","Onomatopoeia","Metaphor","Alliteration"],a:1,e:"Onomatopoeia — 'hissing' is a word that phonetically imitates the sound it describes."},
+  {q:"Choose the correct sentence:",o:["The data is conclusive.","The data are conclusive.","The datas are conclusive.","The data was conclusive always."],a:1,e:"'Data' is the plural of 'datum' and formally takes a plural verb: 'the data ARE'."},
+  {q:"OBSEQUIOUS most nearly means:",o:["Stubbornly independent","Excessively eager to serve or please; fawning","Bluntly honest","Quietly confident"],a:1,e:"Obsequious means servilely compliant or fawning — excessively eager to please."},
+  {q:"'It's raining cats and dogs' is an example of:",o:["Simile","Metaphor","Idiom","Personification"],a:2,e:"This is an idiom — a fixed expression whose meaning cannot be deduced from the literal words."},
+  {q:"The word BREVITY means:",o:["Courage","Conciseness of expression","Boldness","Clarity of thought"],a:1,e:"Brevity means conciseness and economy in the use of words."},
+  {q:"ACRIMONY most nearly means:",o:["Bitterness and sharp hostility","Deep sorrow","Extreme happiness","Polite disagreement"],a:0,e:"Acrimony means bitterness or ill-feeling, especially in speech or manner."},
+  {q:"Which is an example of chiasmus?",o:["Ask not what your country can do for you — ask what you can do for your country.","To be or not to be.","The fog comes on little cat feet.","All the world's a stage."],a:0,e:"Chiasmus reverses grammatical structures in successive phrases: 'what your country can do for you' / 'what you can do for your country'."},
+  {q:"IMPUDENT most nearly means:",o:["Polite","Not showing respect; insolent","Highly intelligent","Very shy"],a:1,e:"Impudent means not showing due respect; cheeky and bold."},
+  {q:"'She is the black sheep of the family' means:",o:["She has dark skin","She is the family member who causes shame or disgrace","She is the youngest","She works with animals"],a:1,e:"'Black sheep' is an idiom for the member of a group who is considered a disgrace or embarrassment."},
+  {q:"MITIGATE most nearly means:",o:["To worsen","To make less severe or serious","To ignore","To celebrate"],a:1,e:"To mitigate means to make something less severe, serious, or painful."},
+  {q:"Choose the sentence with correct parallel structure:",o:["She likes swimming, to run, and cycling.","She likes swimming, running, and cycling.","She likes to swim, running, and cycle.","She likes swim, run, and to cycle."],a:1,e:"Parallel structure requires the same grammatical form: 'swimming, running, and cycling' (all gerunds)."},
+  {q:"The word FASTIDIOUS means:",o:["Quick and energetic","Very attentive to accuracy and detail; hard to please","Lacking care","Extremely generous"],a:1,e:"Fastidious means very attentive to detail and accuracy, or difficult to please."},
+  {q:"UBIQUITOUS most nearly means:",o:["Rare and hard to find","Present or appearing everywhere","Extremely useful","Visually attractive"],a:1,e:"Ubiquitous means seeming to be everywhere at once."},
+  {q:"'He is as cunning as a fox.' This is:",o:["A metaphor","A simile","An idiom","A proverb"],a:1,e:"A simile — comparison using 'as': 'as cunning as a fox'."},
+  {q:"The correct plural of 'phenomenon' is:",o:["Phenomenons","Phenomenas","Phenomena","Phenomenes"],a:2,e:"'Phenomenon' is from Greek. Its correct plural is 'phenomena'."},
+  {q:"TURPITUDE means:",o:["Moral depravity or wickedness","Great courage","Excessive shyness","Physical strength"],a:0,e:"Turpitude means wickedness and moral corruption. 'Moral turpitude' is a legal and ethical term."},
+  {q:"Which sentence uses 'affect' and 'effect' correctly?",o:["The drug effected her mood. The affect was immediate.","The drug affected her mood. The effect was immediate.","The drug affected her mood. The affect was immediate.","The drug effected her mood. The effect was immediate."],a:1,e:"'Affect' is usually a verb (to influence); 'effect' is usually a noun (the result)."},
+],
+"Mathematics":[
+  {q:"If the roots of x² - 5x + k = 0 are equal, find k.",o:["25/4","5/2","25","4/25"],a:0,e:"For equal roots, discriminant = 0: b²-4ac=0 → 25-4k=0 → k=25/4."},
+  {q:"Find the sum of the first 20 terms of AP: 3, 7, 11, ...",o:["820","780","800","840"],a:0,e:"Sn = n/2[2a+(n-1)d] = 10[6+76] = 820."},
+  {q:"If log₂(x) = 3, find log₂(x³).",o:["3","6","9","27"],a:2,e:"log₂(x³) = 3×log₂(x) = 3×3 = 9."},
+  {q:"Angle at circumference is 60°. Angle at centre on same arc is:",o:["30°","60°","120°","90°"],a:2,e:"Angle at centre = 2 × angle at circumference = 120°."},
+  {q:"Find x if 3^(2x-1) = 27.",o:["1","2","3","4"],a:1,e:"27=3³ → 2x-1=3 → x=2."},
+  {q:"P(both red) when drawing 2 from bag of 4 red, 6 blue (no replacement):",o:["2/15","4/15","1/5","8/45"],a:0,e:"(4/10)×(3/9) = 12/90 = 2/15."},
+  {q:"Derivative of y = 3x⁴ - 2x² + 7:",o:["12x³ - 4x","12x⁴ - 4x","3x³ - 2x","12x³ - 2x + 7"],a:0,e:"dy/dx = 12x³ - 4x."},
+  {q:"Simplify: (2√3 + √2)(2√3 - √2)",o:["10","12","8","14"],a:0,e:"(2√3)² - (√2)² = 12-2 = 10."},
+  {q:"If P={2,4,6,8} and Q={1,2,3,4}, find n(P∪Q).",o:["6","8","5","7"],a:0,e:"P∪Q = {1,2,3,4,6,8}. n = 6."},
+  {q:"Volume of cone: radius 6cm, height 8cm:",o:["96π cm³","288π cm³","48π cm³","144π cm³"],a:0,e:"V = (1/3)πr²h = (1/3)×π×36×8 = 96π cm³."},
+  {q:"Factorise: 6x² + x - 12",o:["(2x+3)(3x-4)","(6x-3)(x+4)","(3x-4)(2x+3)","(2x-3)(3x+4)"],a:0,e:"(2x+3)(3x-4) = 6x²+x-12. ✓"},
+  {q:"Convert 11011₂ to base 10:",o:["25","27","29","31"],a:1,e:"16+8+0+2+1 = 27."},
+  {q:"dy/dx of y=sin(2x) at x=π/4:",o:["0","1","2","-2"],a:0,e:"dy/dx = 2cos(2x). At π/4: 2cos(π/2) = 0."},
+  {q:"Two trains 300km apart approach each other at 60 and 90 km/h. When do they meet?",o:["2 hrs","3 hrs","1.5 hrs","2.5 hrs"],a:0,e:"Combined speed=150km/h. Time=300/150=2hrs."},
+  {q:"Solve: |2x - 3| = 7",o:["x=5 or x=-2","x=5 or x=2","x=-5 or x=2","x=5 only"],a:0,e:"2x-3=7→x=5; 2x-3=-7→x=-2."},
+  {q:"Quadratic equation with roots -2 and 5:",o:["x²-3x-10=0","x²+3x-10=0","x²-3x+10=0","x²+3x+10=0"],a:0,e:"Sum=3, product=-10. x²-3x-10=0."},
+  {q:"10th term of GP: 2, 6, 18, ...",o:["2×3⁹","2×3¹⁰","3⁹","3¹⁰"],a:0,e:"T₁₀ = ar^9 = 2×3⁹."},
+  {q:"Mean of 5 numbers is 12. Remove one, mean becomes 10. Number removed?",o:["20","18","22","16"],a:0,e:"Sum=60. Sum of 4=40. Removed=20."},
+  {q:"If tanθ=3/4 and θ is acute, find sinθ:",o:["3/5","4/5","3/4","4/3"],a:0,e:"Hypotenuse=√(9+16)=5. sinθ=3/5."},
+  {q:"Remainder when 3x³-2x²+x-5 is divided by (x-2):",o:["13","15","17","11"],a:0,e:"f(2)=3(8)-2(4)+2-5=24-8+2-5=13."},
+  {q:"If 2^x = 8, find 4^x.",o:["16","32","64","12"],a:2,e:"x=3. 4^3=64."},
+  {q:"Find the area bounded by y=x², x=0, x=3 and x-axis.",o:["9","27","3","6"],a:0,e:"∫₀³ x² dx = [x³/3]₀³ = 27/3 = 9."},
+  {q:"In how many ways can 4 people sit in a row of 4 chairs?",o:["24","16","12","8"],a:0,e:"4! = 4×3×2×1 = 24."},
+  {q:"What is the 15th term of AP: 2, 5, 8, ...?",o:["44","41","47","38"],a:0,e:"Tₙ=a+(n-1)d = 2+14×3 = 2+42 = 44."},
+  {q:"Simplify: (x²-9)/(x-3)",o:["x-3","x+3","x²+3","x²-3"],a:1,e:"(x²-9)=(x-3)(x+3). Dividing by (x-3) gives x+3."},
+  {q:"The equation of a line through (2,3) with gradient 4 is:",o:["y=4x-5","y=4x+5","y=4x-3","y=2x+3"],a:0,e:"y-3=4(x-2) → y=4x-8+3 → y=4x-5."},
+  {q:"If a die is thrown, P(prime number) =",o:["1/2","1/3","2/3","1/6"],a:0,e:"Primes on die: 2,3,5 = 3 outcomes. P=3/6=1/2."},
+  {q:"Find the inverse of the matrix [[2,1],[1,1]]:",o:["[[1,-1],[-1,2]]","[[1,1],[1,2]]","[[-1,1],[1,-2]]","[[2,-1],[-1,1]]"],a:0,e:"det=2-1=1. Inverse=(1/1)[[1,-1],[-1,2]]."},
+  {q:"Evaluate ∫(3x² + 2x) dx:",o:["x³ + x² + C","6x + 2 + C","3x³ + 2x² + C","x³ + x + C"],a:0,e:"∫3x²dx=x³, ∫2xdx=x². Answer: x³+x²+C."},
+  {q:"The sum of interior angles of a hexagon is:",o:["540°","720°","900°","360°"],a:1,e:"(n-2)×180 = (6-2)×180 = 720°."},
+  {q:"Solve simultaneously: x+y=5 and x-y=1",o:["x=3,y=2","x=2,y=3","x=4,y=1","x=1,y=4"],a:0,e:"Adding: 2x=6→x=3. Then y=5-3=2."},
+  {q:"The value of sin 30° + cos 60° is:",o:["1","0.5","1.5","√3"],a:0,e:"sin30°=0.5, cos60°=0.5. Sum=1."},
+  {q:"Convert 0.375 to a fraction:",o:["3/8","3/4","1/4","5/8"],a:0,e:"0.375 = 375/1000 = 3/8."},
+  {q:"What is 15% of 240?",o:["36","38","32","40"],a:0,e:"15/100 × 240 = 36."},
+  {q:"The standard deviation measures:",o:["The middle value","The most frequent value","The spread of data from the mean","The sum of all values"],a:2,e:"Standard deviation measures the spread or dispersion of data from the mean."},
+  {q:"Solve: log(x+1) + log(x-1) = log 3",o:["x=2","x=√3","x=3","x=4"],a:0,e:"log[(x+1)(x-1)]=log3 → x²-1=3 → x²=4 → x=2."},
+  {q:"If P(A)=0.4 and P(B)=0.3 and A,B are independent, P(A∩B)=",o:["0.12","0.7","0.1","0.58"],a:0,e:"P(A∩B)=P(A)×P(B)=0.4×0.3=0.12."},
+  {q:"The midpoint of (2,4) and (6,8) is:",o:["(4,6)","(3,5)","(4,8)","(8,12)"],a:0,e:"Midpoint=((2+6)/2,(4+8)/2)=(4,6)."},
+  {q:"Find the value of 8^(2/3):",o:["4","2","16","6"],a:0,e:"8^(2/3) = (8^(1/3))² = 2² = 4."},
+  {q:"Simplify: (3a²b)(2ab³)",o:["6a³b⁴","6a²b³","5a³b⁴","6a³b³"],a:0,e:"3×2=6; a²×a=a³; b×b³=b⁴. Answer: 6a³b⁴."},
+  {q:"In a class of 30, 18 study French, 15 study Spanish, 8 study both. How many study neither?",o:["5","3","8","7"],a:0,e:"n(F∪S)=18+15-8=25. Neither=30-25=5."},
+  {q:"Evaluate: 5C3 (combination)",o:["10","15","20","6"],a:0,e:"5C3=5!/(3!2!)=120/12=10."},
+  {q:"The gradient of the tangent to y=x²+2x at x=1 is:",o:["4","3","2","5"],a:0,e:"dy/dx=2x+2. At x=1: 2+2=4."},
+  {q:"Express 3.6×10⁻² in standard form:",o:["0.036","0.36","36","360"],a:0,e:"3.6×10⁻²=3.6/100=0.036."},
+  {q:"What is the HCF of 48 and 72?",o:["24","12","8","36"],a:0,e:"48=2⁴×3, 72=2³×3². HCF=2³×3=24."},
+  {q:"If f(x)=2x-3, find f⁻¹(x):",o:["(x+3)/2","(x-3)/2","2x+3","(3-x)/2"],a:0,e:"y=2x-3 → x=(y+3)/2. So f⁻¹(x)=(x+3)/2."},
+  {q:"A sector of a circle has angle 90° and radius 7cm. Its area is: [π=22/7]",o:["38.5 cm²","77 cm²","19.25 cm²","154 cm²"],a:0,e:"Area=(θ/360)×πr²=(90/360)×22/7×49=38.5cm²."},
+  {q:"Solve: 2x² - 7x + 3 = 0",o:["x=3 or x=0.5","x=3 or x=-0.5","x=-3 or x=0.5","x=1 or x=3"],a:0,e:"(2x-1)(x-3)=0 → x=0.5 or x=3."},
+  {q:"The 6th term of GP with first term 2 and common ratio 3 is:",o:["486","162","243","729"],a:0,e:"T₆=ar^5=2×3⁵=2×243=486."},
+  {q:"A man buys an article for ₦800 and sells it for ₦1000. Percentage profit =",o:["25%","20%","15%","30%"],a:0,e:"Profit=200. %profit=(200/800)×100=25%."},
+  {q:"Find the angle between vectors a=(1,0) and b=(0,1):",o:["0°","45°","90°","180°"],a:2,e:"a·b=0. cosθ=0 → θ=90°."},
+],
+"Biology":[
+  {q:"Which organelle is the site of light-dependent reactions in photosynthesis?",o:["Stroma","Thylakoid membrane","Matrix","Cell wall"],a:1,e:"Light-dependent reactions occur on the thylakoid membranes of chloroplasts."},
+  {q:"mRNA is used to produce protein in the process called:",o:["Transcription","Replication","Translation","Transduction"],a:2,e:"Translation is the process where ribosomes read mRNA to assemble a polypeptide."},
+  {q:"Organisms at the third trophic level in a food web are:",o:["Producers","Primary consumers","Secondary consumers","Tertiary consumers"],a:2,e:"Level 1=producers, 2=primary consumers, 3=secondary consumers."},
+  {q:"The hormone responsible for the 'fight or flight' response is:",o:["Insulin","Adrenaline","Thyroxine","Glucagon"],a:1,e:"Adrenaline (epinephrine), secreted by the adrenal medulla, triggers fight-or-flight."},
+  {q:"Hardy-Weinberg equilibrium requires all EXCEPT:",o:["Random mating","No mutation","Large population size","High rate of natural selection"],a:3,e:"Hardy-Weinberg requires NO selection, no mutation, no migration, random mating, large population."},
+  {q:"Lymphocytes primarily function in:",o:["Oxygen transport","Producing antibodies and cell-mediated immunity","Clotting blood","Phagocytosis"],a:1,e:"B-lymphocytes produce antibodies; T-lymphocytes mediate cell-mediated immunity."},
+  {q:"Which nitrogenous base is in RNA but NOT DNA?",o:["Adenine","Guanine","Uracil","Cytosine"],a:2,e:"RNA contains uracil instead of thymine."},
+  {q:"Co-dominance means:",o:["One allele masks another","Both alleles expressed simultaneously","A new allele from mutation","Two genes control one trait"],a:1,e:"In co-dominance, both alleles are fully expressed (e.g. blood group AB)."},
+  {q:"Active transport differs from diffusion because it:",o:["Moves substances with the gradient","Requires no energy","Moves against the concentration gradient using ATP","Only occurs in animals"],a:2,e:"Active transport moves substances from low to high concentration, requiring ATP."},
+  {q:"Which enzyme unzips DNA during replication?",o:["DNA polymerase","RNA polymerase","Helicase","Ligase"],a:2,e:"Helicase breaks hydrogen bonds, unwinding the double helix."},
+  {q:"Kwashiorkor is caused by deficiency of:",o:["Carbohydrates","Vitamins","Proteins","Minerals"],a:2,e:"Kwashiorkor results from severe protein deficiency despite adequate calories."},
+  {q:"The part of the brain responsible for balance and coordination is the:",o:["Cerebrum","Medulla oblongata","Cerebellum","Hypothalamus"],a:2,e:"The cerebellum coordinates voluntary movement and balance."},
+  {q:"Which blood component is responsible for clotting?",o:["Erythrocytes","Leucocytes","Platelets","Plasma"],a:2,e:"Platelets (thrombocytes) initiate the clotting cascade."},
+  {q:"Chromosomes align at the cell's equator during:",o:["Prophase","Telophase","Anaphase","Metaphase"],a:3,e:"During metaphase, chromosomes align along the metaphase plate."},
+  {q:"An example of mutualism is:",o:["A tick on a dog","A lion eating a zebra","Gut bacteria aiding digestion","A cuckoo in another bird's nest"],a:2,e:"Mutualism benefits both parties — gut bacteria gain nutrients, host gains digestion aid."},
+  {q:"The hormone promoting glycogen synthesis and lowering blood glucose is:",o:["Glucagon","Adrenaline","Insulin","Thyroxine"],a:2,e:"Insulin (from β-cells of pancreas) promotes glucose uptake and glycogen synthesis."},
+  {q:"Blood filtration in the kidney occurs at the:",o:["Loop of Henle","Collecting duct","Glomerulus","Proximal tubule"],a:2,e:"The glomerulus is a knot of capillaries where high-pressure blood filtration occurs."},
+  {q:"A disease-causing allele expressed only when homozygous is:",o:["Dominant","Recessive","Co-dominant","Polygenic"],a:1,e:"A recessive allele only shows its phenotype in two copies (homozygous recessive)."},
+  {q:"The Golgi apparatus functions in:",o:["Protein synthesis","ATP production","Processing and secreting proteins","DNA replication"],a:2,e:"The Golgi body receives, modifies, packages and dispatches proteins."},
+  {q:"Which disease is caused by a virus?",o:["Tuberculosis","Malaria","Poliomyelitis","Cholera"],a:2,e:"Poliomyelitis is caused by the poliovirus. TB and cholera are bacterial; malaria is protozoal."},
+  {q:"The process of converting light energy into chemical energy is:",o:["Respiration","Transpiration","Photosynthesis","Digestion"],a:2,e:"Photosynthesis converts light energy into chemical energy stored in glucose."},
+  {q:"Which of the following is a function of the liver?",o:["Secreting insulin","Producing red blood cells in adults","Detoxifying harmful substances","Filtering urine"],a:2,e:"The liver detoxifies drugs, alcohol, and metabolic waste products."},
+  {q:"The male gamete in flowering plants is contained in:",o:["The ovule","The pollen grain","The stigma","The sepal"],a:1,e:"Pollen grains contain the male gametophyte and male gametes."},
+  {q:"Which process describes the diffusion of water across a semi-permeable membrane?",o:["Active transport","Osmosis","Facilitated diffusion","Endocytosis"],a:1,e:"Osmosis is the specific movement of water molecules across a semi-permeable membrane."},
+  {q:"The structural unit of the kidney is the:",o:["Neuron","Alveolus","Nephron","Villi"],a:2,e:"The nephron is the functional and structural unit of the kidney responsible for filtration."},
+  {q:"Which component of blood carries oxygen?",o:["Platelets","White blood cells","Plasma","Haemoglobin in red blood cells"],a:3,e:"Haemoglobin in red blood cells (erythrocytes) binds and transports oxygen."},
+  {q:"In humans, sex is determined by:",o:["The egg's chromosome","The sperm's chromosome","The mother's age","Environmental factors"],a:1,e:"All eggs carry X; sperm carry either X or Y. The sperm determines the sex of the child."},
+  {q:"The scientific study of heredity is called:",o:["Ecology","Genetics","Physiology","Taxonomy"],a:1,e:"Genetics is the branch of biology concerned with genes, heredity, and genetic variation."},
+  {q:"Which organ produces bile?",o:["Pancreas","Stomach","Liver","Gall bladder"],a:2,e:"Bile is produced in the liver and stored in the gall bladder before release into the duodenum."},
+  {q:"The basic unit of the nervous system is the:",o:["Nephron","Neuron","Myelin","Synapse"],a:1,e:"The neuron (nerve cell) is the fundamental structural and functional unit of the nervous system."},
+  {q:"Transpiration in plants refers to:",o:["Uptake of water by roots","Loss of water vapour through stomata","Transport of nutrients in phloem","Conversion of CO₂ to glucose"],a:1,e:"Transpiration is the evaporative loss of water from plant surfaces, mainly through stomata."},
+  {q:"An ectotherm (cold-blooded animal) regulates its body temperature by:",o:["Metabolic heat generation","Shivering","Behavioural means such as basking in the sun","Sweating"],a:2,e:"Ectotherms rely on external heat sources and behaviour (basking, burrowing) to regulate temperature."},
+  {q:"Which vitamin deficiency causes scurvy?",o:["Vitamin A","Vitamin B12","Vitamin C","Vitamin D"],a:2,e:"Scurvy is caused by Vitamin C (ascorbic acid) deficiency, leading to bleeding gums and poor wound healing."},
+  {q:"The process by which organisms maintain a stable internal environment is:",o:["Adaptation","Homeostasis","Evolution","Regulation"],a:1,e:"Homeostasis is the maintenance of a stable internal environment (temperature, pH, glucose, etc.)."},
+  {q:"Malarial parasite (Plasmodium) is transmitted by:",o:["Housefly","Anopheles mosquito","Tsetse fly","Body louse"],a:1,e:"The female Anopheles mosquito transmits the Plasmodium parasite when it takes a blood meal."},
+  {q:"In the carbon cycle, decomposers play the role of:",o:["Fixing atmospheric nitrogen","Releasing CO₂ by breaking down organic matter","Absorbing CO₂","Producing oxygen"],a:1,e:"Decomposers (bacteria, fungi) break down dead organic matter, releasing CO₂ back to the atmosphere."},
+  {q:"Which chamber of the heart pumps oxygenated blood to the body?",o:["Right atrium","Right ventricle","Left atrium","Left ventricle"],a:3,e:"The left ventricle pumps oxygenated blood through the aorta to the systemic circulation."},
+  {q:"The role of the placenta in mammals includes:",o:["Producing eggs","Exchanging nutrients, gases, and wastes between mother and foetus","Digesting food","Producing milk"],a:1,e:"The placenta allows oxygen, glucose and antibodies to pass to the foetus and waste to pass to the mother."},
+  {q:"Crossing over during meiosis occurs at the:",o:["Centromere","Kinetochore","Chiasma","Telomere"],a:2,e:"Crossing over (exchange of genetic material between homologous chromosomes) occurs at the chiasma during prophase I."},
+  {q:"Which ecological term describes the relationship between a shark and a remora fish that feeds on its scraps?",o:["Mutualism","Commensalism","Parasitism","Predation"],a:1,e:"Commensalism — the remora benefits (food), the shark is unaffected."},
+  {q:"Insulin is produced by which cells of the pancreas?",o:["Alpha cells","Beta cells","Delta cells","Acinar cells"],a:1,e:"Beta cells (β-cells) of the islets of Langerhans in the pancreas produce insulin."},
+  {q:"The ABO blood group system is controlled by how many alleles?",o:["2","3","4","5"],a:1,e:"The ABO system has three alleles: Iᴬ, Iᴮ, and i (with Iᴬ and Iᴮ co-dominant over i)."},
+  {q:"The outer protective layer of a plant cell is the:",o:["Cell membrane","Cytoplasm","Cell wall","Nucleus"],a:2,e:"The plant cell wall (made of cellulose) provides structural support and protection."},
+  {q:"Which gas is produced during anaerobic respiration in yeast?",o:["Oxygen","Carbon dioxide and ethanol","Lactic acid only","Water"],a:1,e:"Yeast performs anaerobic fermentation: glucose → ethanol + CO₂."},
+  {q:"The process by which a species changes over generations in response to environment is:",o:["Mutation","Mitosis","Evolution by natural selection","Genetic drift only"],a:2,e:"Evolution by natural selection: heritable variations that improve survival are passed on, changing species over generations."},
+  {q:"The lymphatic system functions primarily in:",o:["Gas exchange","Transporting hormones","Returning interstitial fluid to the blood and immune defence","Digesting food"],a:2,e:"The lymphatic system returns excess interstitial fluid to circulation and contains lymphocytes for immune defence."},
+  {q:"Which type of RNA carries amino acids to the ribosome during translation?",o:["mRNA","rRNA","tRNA","snRNA"],a:2,e:"Transfer RNA (tRNA) carries specific amino acids to the ribosome, matching anticodons to mRNA codons."},
+  {q:"Phototropism in plants is the response to:",o:["Gravity","Light","Water","Touch"],a:1,e:"Phototropism is the growth of a plant in response to the direction of light (toward = positive phototropism)."},
+  {q:"Which of these is NOT a function of the skeleton?",o:["Support","Protection","Production of red blood cells","Regulation of blood glucose"],a:3,e:"Blood glucose regulation is a function of the pancreas (insulin/glucagon), not the skeleton."},
+  {q:"The final electron acceptor in aerobic respiration is:",o:["Carbon dioxide","NAD","Oxygen","ADP"],a:2,e:"In the electron transport chain, oxygen is the final electron acceptor, forming water (H₂O)."},
+],
+"Chemistry":[
+  {q:"Correct electron configuration for iron (Fe, Z=26):",o:["[Ar] 3d⁶ 4s²","[Ar] 3d⁸","[Ar] 4s² 3d⁴","[Kr] 3d⁶"],a:0,e:"Iron: [Ar] 3d⁶ 4s² per Aufbau principle."},
+  {q:"Acid + carbonate produces:",o:["Salt, water and hydrogen","Salt, water and carbon dioxide","Salt and water only","Salt and hydrogen only"],a:1,e:"Acid + carbonate → salt + water + CO₂."},
+  {q:"Which law states V is directly proportional to T at constant pressure?",o:["Boyle's Law","Charles' Law","Avogadro's Law","Graham's Law"],a:1,e:"Charles' Law: V/T = constant at fixed pressure."},
+  {q:"Molar mass of Ca(OH)₂ [Ca=40, O=16, H=1]:",o:["58 g/mol","74 g/mol","56 g/mol","72 g/mol"],a:1,e:"40+2(16+1)=40+34=74 g/mol."},
+  {q:"CH₃CH₂OH and CH₃OCH₃ exhibit which type of isomerism?",o:["Chain","Position","Functional group","Geometric"],a:2,e:"Same molecular formula (C₂H₆O), different functional groups — functional group isomerism."},
+  {q:"Oxidation occurs at the __ in an electrochemical cell:",o:["Cathode","Anode","Electrolyte","Salt bridge"],a:1,e:"Oxidation (loss of electrons) = Anode. Reduction = Cathode. (AN OX, RED CAT)"},
+  {q:"IUPAC name of CH₃CH₂CH₂CH₂OH:",o:["Propan-1-ol","Butan-1-ol","Butanol","Propanol"],a:1,e:"4-carbon chain with OH on C-1 = butan-1-ol."},
+  {q:"Reducing agent in: 2Fe³⁺ + Zn → 2Fe²⁺ + Zn²⁺:",o:["Fe³⁺","Fe²⁺","Zn²⁺","Zn"],a:3,e:"Zn is oxidised (0→+2), so it reduces Fe³⁺. Zn is the reducing agent."},
+  {q:"pH of 0.01 mol/dm³ HCl solution:",o:["1","2","3","0.01"],a:1,e:"[H⁺]=0.01=10⁻². pH=2."},
+  {q:"Hess's Law is based on conservation of:",o:["Mass","Energy","Momentum","Charge"],a:1,e:"Hess's Law relies on conservation of energy — enthalpy change is pathway-independent."},
+  {q:"Which is NOT a property of transition metals?",o:["Variable oxidation states","Coloured compounds","Low melting points","Catalytic activity"],a:2,e:"Transition metals have HIGH melting points due to strong metallic bonding."},
+  {q:"Converting vegetable oil to solid fat using hydrogen is called:",o:["Saponification","Hydrogenation","Esterification","Cracking"],a:1,e:"Hydrogenation adds H₂ across C=C double bonds to produce solid saturated fats."},
+  {q:"Gas produced at cathode during electrolysis of brine:",o:["Chlorine","Oxygen","Hydrogen","Sodium"],a:2,e:"At cathode: 2H⁺ + 2e⁻ → H₂. Hydrogen gas is produced."},
+  {q:"Shape of the water molecule:",o:["Linear","Trigonal planar","Bent/V-shaped","Tetrahedral"],a:2,e:"H₂O has 2 bonding pairs and 2 lone pairs — bent shape (104.5°)."},
+  {q:"Which hydrocarbon is unsaturated?",o:["Methane","Ethane","Propane","Ethene"],a:3,e:"Ethene (CH₂=CH₂) has a C=C double bond — unsaturated."},
+  {q:"Which indicator turns pink/red in acid and yellow in alkali?",o:["Litmus","Phenolphthalein","Methyl orange","Universal indicator"],a:2,e:"Methyl orange is red/pink in acid, yellow in alkali."},
+  {q:"Empirical formula of compound: 40% C, 6.67% H, 53.33% O [C=12,H=1,O=16]:",o:["CH₂O","C₂H₄O₂","CHO","C₂H₂O"],a:0,e:"Ratios: C=3.33, H=6.67, O=3.33. Divide by 3.33 → 1:2:1 → CH₂O."},
+  {q:"Le Chatelier's principle states that a disturbed equilibrium system will:",o:["Always shift right","Always shift left","Shift to counteract the disturbance","Remain unchanged"],a:2,e:"The system shifts to oppose the imposed change, restoring equilibrium."},
+  {q:"DNA strands are held together by:",o:["Covalent bonds","Ionic bonds","Hydrogen bonds","Peptide bonds"],a:2,e:"Complementary base pairs (A-T, G-C) are held by hydrogen bonds."},
+  {q:"Oxidation number of S in H₂SO₄:",o:["+4","+6","-2","+2"],a:1,e:"2(+1)+S+4(-2)=0 → S+2-8=0 → S=+6."},
+  {q:"The atomic number equals the number of:",o:["Neutrons","Protons","Electrons + neutrons","Protons + neutrons"],a:1,e:"Atomic number = number of protons in the nucleus."},
+  {q:"Which gas is produced when zinc reacts with dilute HCl?",o:["Oxygen","Chlorine","Hydrogen","Carbon dioxide"],a:2,e:"Zn + 2HCl → ZnCl₂ + H₂↑. Hydrogen gas is produced."},
+  {q:"The process of a liquid changing to vapour below its boiling point is:",o:["Boiling","Condensation","Evaporation","Sublimation"],a:2,e:"Evaporation occurs at the surface of a liquid at temperatures below the boiling point."},
+  {q:"Which type of bonding exists in sodium chloride (NaCl)?",o:["Covalent","Metallic","Ionic","Van der Waals"],a:2,e:"NaCl is held together by ionic bonds — electrostatic attraction between Na⁺ and Cl⁻."},
+  {q:"The number of moles in 44g of CO₂ [C=12, O=16]:",o:["1","2","0.5","4"],a:0,e:"Molar mass of CO₂=44g/mol. Moles=44/44=1 mol."},
+  {q:"Saponification is the process of making:",o:["Soap from fat + alkali","Plastic from petroleum","Fertiliser from nitrogen","Margarine from oil"],a:0,e:"Saponification = reaction of fat/oil with a strong alkali (NaOH) to produce soap and glycerol."},
+  {q:"Which of these is a homogeneous mixture?",o:["Sand and water","Oil and water","Salt solution","Chalk and water"],a:2,e:"A salt solution is homogeneous — the solute is uniformly distributed throughout the solvent."},
+  {q:"The rate of a chemical reaction is generally increased by:",o:["Decreasing temperature","Removing catalyst","Increasing concentration of reactants","Reducing surface area"],a:2,e:"Higher concentration increases the frequency of effective collisions between reactant particles."},
+  {q:"Which of these is the correct formula for aluminium oxide?",o:["AlO","Al₂O₃","Al₃O₂","AlO₂"],a:1,e:"Aluminium is Al³⁺, oxygen is O²⁻. Cross multiplying: Al₂O₃."},
+  {q:"Fractional distillation separates crude oil based on:",o:["Colour differences","Differences in boiling points","Solubility","Particle size"],a:1,e:"Crude oil fractions are separated by fractional distillation based on their different boiling points."},
+  {q:"A substance that speeds up a reaction without being consumed is a:",o:["Reactant","Product","Catalyst","Inhibitor"],a:2,e:"A catalyst increases reaction rate without being used up in the overall reaction."},
+  {q:"The pH of a strong base (1 mol/dm³ NaOH) is:",o:["7","10","13","14"],a:3,e:"[OH⁻]=1M → pOH=0 → pH=14-0=14."},
+  {q:"Which process converts iron ore to iron in a blast furnace?",o:["Oxidation","Reduction","Electrolysis","Distillation"],a:1,e:"Iron ore (Fe₂O₃) is reduced by coke (carbon) in the blast furnace: Fe₂O₃ + 3CO → 2Fe + 3CO₂."},
+  {q:"The noble gases are found in Group __ of the periodic table:",o:["I","VI","VII","VIII/0"],a:3,e:"Noble gases (He, Ne, Ar, Kr, Xe, Rn) are in Group 0 (or Group 18), the last group."},
+  {q:"Which of the following is an exothermic reaction?",o:["Thermal decomposition","Photosynthesis","Combustion of methane","Dissolving ammonium nitrate in water"],a:2,e:"Combustion releases heat — it is exothermic. The others absorb heat (endothermic)."},
+  {q:"Which of the following is a property of acids?",o:["Turns red litmus blue","Has pH above 7","Reacts with metals to give hydrogen","Feels soapy"],a:2,e:"Acids react with active metals to produce hydrogen gas. Bases turn red litmus blue and feel soapy."},
+  {q:"The molecular formula of glucose is:",o:["C₆H₁₂O₅","C₆H₁₀O₆","C₆H₁₂O₆","C₁₂H₂₂O₁₁"],a:2,e:"Glucose: C₆H₁₂O₆. Sucrose (disaccharide) is C₁₂H₂₂O₁₁."},
+  {q:"In electrolysis, which electrode attracts cations?",o:["Anode","Cathode","Both electrodes","Salt bridge"],a:1,e:"Cations (positive ions) are attracted to the cathode (negative electrode) where they are reduced."},
+  {q:"The process of heating a metal ore in air to convert it to an oxide is:",o:["Smelting","Roasting","Reduction","Leaching"],a:1,e:"Roasting heats sulphide ores in air, converting them to oxides and SO₂."},
+  {q:"Allotropes of carbon include:",o:["Diamond and silicon","Graphite and diamond","Charcoal and silicon","Graphite and quartz"],a:1,e:"Diamond and graphite are allotropes of carbon — different structural forms of the same element."},
+  {q:"The type of reaction in which a compound breaks down into simpler substances is:",o:["Synthesis","Decomposition","Single displacement","Double displacement"],a:1,e:"Decomposition: AB → A + B. E.g. 2H₂O → 2H₂ + O₂."},
+  {q:"Which gas turns limewater milky?",o:["Oxygen","Hydrogen","Carbon dioxide","Nitrogen"],a:2,e:"CO₂ + Ca(OH)₂ → CaCO₃ (white precipitate) + H₂O. This turns limewater milky."},
+  {q:"What is the relative formula mass of H₂SO₄? [H=1, S=32, O=16]",o:["96","98","64","80"],a:1,e:"2(1)+32+4(16)=2+32+64=98."},
+  {q:"The hardest natural substance is:",o:["Iron","Quartz","Diamond","Granite"],a:2,e:"Diamond (a carbon allotrope) is the hardest natural substance, rating 10 on Mohs scale."},
+  {q:"Which of the following is a weak acid?",o:["Hydrochloric acid","Sulphuric acid","Ethanoic acid","Nitric acid"],a:2,e:"Ethanoic (acetic) acid is a weak acid — it partially dissociates in water. HCl, H₂SO₄, HNO₃ are strong acids."},
+  {q:"The contact process is used to manufacture:",o:["Ammonia","Sulphuric acid","Nitric acid","Hydrochloric acid"],a:1,e:"The contact process produces sulphuric acid: SO₂ + ½O₂ → SO₃, then SO₃ + H₂O → H₂SO₄."},
+  {q:"Rusting is accelerated by the presence of:",o:["Dry air only","Pure water only","Both water and oxygen, especially with salt","Nitrogen gas"],a:2,e:"Rusting requires both water and oxygen. Salt water accelerates corrosion by increasing conductivity."},
+  {q:"The Haber process produces:",o:["Sulphuric acid","Ammonia","Nitric acid","Chlorine"],a:1,e:"Haber process: N₂ + 3H₂ ⇌ 2NH₃. Produces ammonia under high pressure and temperature with an iron catalyst."},
+  {q:"Which of the following best describes a buffer solution?",o:["A solution of strong acid","A solution that resists changes in pH","A neutral solution only","A highly concentrated solution"],a:1,e:"A buffer solution resists significant changes in pH when small amounts of acid or base are added."},
+  {q:"In which reaction is water a product?",o:["Neutralisation","Combustion of hydrogen","Both neutralisation and combustion of hydrogen","Decomposition of water"],a:2,e:"Acid + base → salt + water (neutralisation). 2H₂ + O₂ → 2H₂O (combustion). Both produce water."},
+],
+"Physics":[
+  {q:"Body of mass 2kg thrown upward at 20m/s. Max height reached [g=10m/s²]:",o:["20m","40m","10m","30m"],a:0,e:"v²=u²-2gh. 0=400-20h → h=20m."},
+  {q:"Which of these is a scalar quantity?",o:["Force","Velocity","Displacement","Electric potential"],a:3,e:"Electric potential has magnitude only (no direction) — it is a scalar."},
+  {q:"6Ω and 3Ω resistors in parallel. Combined resistance:",o:["9Ω","2Ω","4.5Ω","1Ω"],a:1,e:"1/R=1/6+1/3=3/6=1/2. R=2Ω."},
+  {q:"Bending of waves around obstacles is called:",o:["Refraction","Reflection","Diffraction","Dispersion"],a:2,e:"Diffraction is the bending of waves around obstacles or through apertures."},
+  {q:"Half-life of element is 8 days. Fraction remaining after 24 days:",o:["1/4","1/8","1/16","1/3"],a:1,e:"24 days = 3 half-lives. (1/2)³ = 1/8."},
+  {q:"If voltage doubles and resistance is constant, current will:",o:["Halve","Double","Stay the same","Quadruple"],a:1,e:"I=V/R. Doubling V at constant R doubles I."},
+  {q:"Wave: frequency 500Hz, wavelength 0.4m. Speed:",o:["200m/s","500m/s","1250m/s","125m/s"],a:0,e:"v=fλ=500×0.4=200m/s."},
+  {q:"Rocket forward motion when gas is expelled backward is explained by Newton's:",o:["First Law","Second Law","Third Law","Law of Gravitation"],a:2,e:"Newton's Third Law: equal and opposite reaction."},
+  {q:"Work done by 50N force moving body 4m at 60° to direction of force:",o:["200J","100J","173.2J","50J"],a:1,e:"W=Fdcosθ=50×4×0.5=100J."},
+  {q:"Highest frequency electromagnetic wave:",o:["X-rays","Gamma rays","Ultraviolet","Microwaves"],a:1,e:"Gamma rays have the highest frequency in the EM spectrum."},
+  {q:"Conservation of momentum applies to:",o:["Open systems only","Isolated systems with no external forces","Systems at rest only","Charged particles only"],a:1,e:"In an isolated system with no external forces, total momentum is conserved."},
+  {q:"Period of simple pendulum is 2s. Length [g=10m/s²]:",o:["≈1m","0.5m","2m","4m"],a:0,e:"T=2π√(L/g). L=g(T/2π)²=10(2/2π)²≈1m."},
+  {q:"Nuclear fission splits a heavy nucleus into:",o:["Two lighter nuclei releasing energy","Protons and electrons","Neutrons only","Alpha particles only"],a:0,e:"Fission: heavy nucleus → two lighter nuclei + neutrons + energy."},
+  {q:"Object at centre of curvature of concave mirror forms image that is:",o:["Virtual, magnified","Real, same size, inverted","Virtual, same size","Real, magnified, inverted"],a:1,e:"At C, concave mirror forms real, inverted, same-size image at C."},
+  {q:"Which material is a semiconductor?",o:["Copper","Rubber","Silicon","Iron"],a:2,e:"Silicon has conductivity between conductors and insulators — a semiconductor."},
+  {q:"Siren sounds higher pitched when the source moves toward you — this is the:",o:["Doppler effect","Echo","Resonance","Interference"],a:0,e:"Doppler effect: approaching source compresses waves → higher frequency → higher pitch."},
+  {q:"Machine efficiency: useful output 800J, input 1000J:",o:["80%","75%","85%","90%"],a:0,e:"Efficiency=(800/1000)×100=80%."},
+  {q:"Absolute zero (0K) equals:",o:["-100°C","-173°C","-273°C","-373°C"],a:2,e:"0K = -273.15°C — all molecular motion stops."},
+  {q:"Charge of 5C passes a point in 2s. Current =",o:["10A","2.5A","0.4A","7A"],a:1,e:"I=Q/t=5/2=2.5A."},
+  {q:"Law relating pressure and volume at constant temperature:",o:["Charles' Law","Avogadro's Law","Boyle's Law","Graham's Law"],a:2,e:"Boyle's Law: P₁V₁=P₂V₂ at constant temperature."},
+  {q:"A body moving in a circle at constant speed has acceleration directed:",o:["Outward from centre","Tangentially","Toward the centre","Perpendicular to velocity upward"],a:2,e:"Centripetal acceleration always points toward the centre of the circle."},
+  {q:"The unit of electric charge is the:",o:["Ampere","Volt","Coulomb","Watt"],a:2,e:"Electric charge is measured in Coulombs (C). Current is charge per unit time (A = C/s)."},
+  {q:"Total internal reflection occurs when light:",o:["Passes from dense to less dense medium beyond critical angle","Reflects off a plane mirror","Refracts at 90°","Passes from air to glass"],a:0,e:"Total internal reflection occurs when light in a denser medium hits the boundary at an angle greater than the critical angle."},
+  {q:"Which quantity is measured in Pascals (Pa)?",o:["Force","Power","Pressure","Energy"],a:2,e:"Pressure = Force/Area, measured in Pascals (Pa = N/m²)."},
+  {q:"The energy of a photon is given by:",o:["E=mv²","E=hf","E=qV","E=½mv²"],a:1,e:"E=hf, where h is Planck's constant and f is frequency."},
+  {q:"Two equal masses undergo perfectly elastic collision. After collision:",o:["Both stop","First stops, second moves at first's original speed","Both move with half the original speed","Both reverse"],a:1,e:"In a perfectly elastic collision between equal masses, the first stops and the second moves off at the first's speed (conservation of momentum and KE)."},
+  {q:"Which phenomenon is responsible for the blue colour of the sky?",o:["Refraction","Diffraction","Scattering (Rayleigh scattering)","Total internal reflection"],a:2,e:"Rayleigh scattering — shorter wavelengths (blue) scatter more in the atmosphere, making the sky appear blue."},
+  {q:"The transformer equation V₁/V₂ = N₁/N₂ is based on:",o:["Ohm's Law","Faraday's Law of electromagnetic induction","Newton's Laws","Coulomb's Law"],a:1,e:"Transformers operate on Faraday's Law — a changing magnetic flux induces an EMF."},
+  {q:"A body is in equilibrium when the resultant force and resultant torque are both:",o:["Maximum","Minimum","Zero","Equal to gravity"],a:2,e:"For equilibrium: ΣF=0 and Στ=0. Both net force and net torque must be zero."},
+  {q:"The specific heat capacity of a substance is the energy required to:",o:["Melt 1kg of it","Raise the temperature of 1kg by 1K","Vaporise 1kg of it","Raise temperature of 1g by 100K"],a:1,e:"Specific heat capacity (c): energy to raise 1kg of a substance by 1K. Q=mcΔT."},
+  {q:"Which type of radioactive emission has the greatest penetrating power?",o:["Alpha (α)","Beta (β)","Gamma (γ)","Neutron radiation"],a:2,e:"Gamma rays (electromagnetic radiation) have the greatest penetrating power, requiring thick lead or concrete to stop."},
+  {q:"A convex lens is used to correct:",o:["Long-sightedness (hyperopia)","Short-sightedness (myopia)","Astigmatism","Colour blindness"],a:0,e:"Long-sightedness is corrected by a convex (converging) lens that brings the focal point onto the retina."},
+  {q:"The equation F=ma represents Newton's:",o:["First Law","Second Law","Third Law","Law of Gravitation"],a:1,e:"Newton's Second Law: net force equals mass times acceleration (F=ma)."},
+  {q:"Which of the following is NOT a renewable energy source?",o:["Solar","Wind","Natural gas","Tidal"],a:2,e:"Natural gas is a fossil fuel — a non-renewable energy source. Solar, wind and tidal are renewable."},
+  {q:"The image in a plane mirror is:",o:["Real and inverted","Virtual and inverted","Virtual and laterally inverted","Real and upright"],a:2,e:"A plane mirror produces a virtual, upright, laterally inverted image at the same distance behind the mirror as the object is in front."},
+  {q:"Gravitational potential energy of mass m at height h is:",o:["½mv²","mgh","mv","mgh²"],a:1,e:"GPE = mgh, where m=mass, g=gravitational field strength, h=height."},
+  {q:"The unit of power is the:",o:["Joule","Newton","Watt","Pascal"],a:2,e:"Power = energy/time = Watts (W) = Joules per second (J/s)."},
+  {q:"A step-up transformer has more turns on the:",o:["Primary coil","Secondary coil","Both coils equally","The core"],a:1,e:"Step-up: N₂ > N₁, so V₂ > V₁ (voltage increases). Step-down: N₂ < N₁."},
+  {q:"Which law explains why heavy objects don't fall faster than light ones (in a vacuum)?",o:["Newton's First Law","Newton's Second Law applied to gravity","Newton's Third Law","Archimedes' Principle"],a:1,e:"F=ma and F=mg, so mg=ma, giving a=g regardless of mass. All objects fall with the same acceleration in a vacuum."},
+  {q:"An alpha particle consists of:",o:["2 protons and 2 neutrons","1 proton and 1 neutron","2 protons and 1 neutron","1 proton only"],a:0,e:"An alpha particle is identical to a helium-4 nucleus: 2 protons and 2 neutrons."},
+  {q:"The process of converting AC to DC is called:",o:["Amplification","Rectification","Modulation","Induction"],a:1,e:"Rectification converts alternating current (AC) to direct current (DC) using diodes."},
+  {q:"The speed of sound is fastest in:",o:["Vacuum","Air","Water","Steel"],a:3,e:"Sound travels faster in denser media. Speed in steel (~5000m/s) > water (~1500m/s) > air (~340m/s) > vacuum (0 — no sound)."},
+  {q:"Hooke's Law states that extension is proportional to force provided:",o:["The temperature is constant","The elastic limit is not exceeded","The material is a metal","The spring is long enough"],a:1,e:"Hooke's Law (F=kx) holds only while the elastic limit is not exceeded."},
+  {q:"Which colour of light has the longest wavelength?",o:["Violet","Blue","Green","Red"],a:3,e:"In the visible spectrum, red has the longest wavelength (~700nm) and violet the shortest (~400nm)."},
+  {q:"The magnetic force on a stationary charge in a magnetic field is:",o:["Maximum","Minimum (zero)","Equal to electric force","Dependent on mass"],a:1,e:"Magnetic force F=qvB sinθ. If v=0 (stationary), F=0."},
+  {q:"Which of these is an example of projectile motion?",o:["A ball rolling on a flat floor","A satellite in circular orbit","A stone thrown horizontally from a cliff","A car moving in a straight line"],a:2,e:"Projectile motion involves both horizontal (constant velocity) and vertical (gravitational acceleration) components."},
+  {q:"The equation for kinetic energy is:",o:["KE=mgh","KE=½mv²","KE=mv","KE=Fv"],a:1,e:"KE=½mv², where m=mass and v=velocity."},
+  {q:"What does an ammeter measure?",o:["Voltage","Current","Resistance","Power"],a:1,e:"An ammeter measures electric current (in amperes) and is connected in series."},
+  {q:"When white light passes through a prism, it splits into a spectrum due to:",o:["Diffraction","Reflection","Dispersion","Interference"],a:2,e:"Dispersion — different colours (wavelengths) refract at different angles through the prism."},
+],
+"Literature":[
+  {q:"'Stream of consciousness' in literature depicts:",o:["A story set by a river","A character's continuous flow of thoughts","A dramatic monologue","A type of narrative poem"],a:1,e:"Stream of consciousness presents inner thoughts as they occur — used by Joyce, Woolf."},
+  {q:"Okonkwo's tragic flaw in 'Things Fall Apart' is:",o:["Laziness","Excessive pride and fear of weakness","Cowardice","Dishonesty"],a:1,e:"Okonkwo's hamartia is his obsessive fear of weakness (like his father), leading to rigid pride."},
+  {q:"Which feature characterises an epic poem?",o:["Always humorous","A hero of national importance on a grand quest","Written in free verse","Usually very short"],a:1,e:"Epics feature a heroic protagonist on grand deeds of national/cultural significance."},
+  {q:"'Denouement' refers to:",o:["Opening of a play","The turning point","Resolution after the climax","The villain's defeat"],a:2,e:"Denouement is the final untangling of plot conflicts after the climax."},
+  {q:"Soyinka's 'Death and the King's Horseman' is based on:",o:["Egungun","Sango festival","The ritual suicide of the King's Horseman (Elesin)","The New Yam Festival"],a:2,e:"The play dramatises Elesin's duty to commit ritual suicide to accompany his king."},
+  {q:"A haiku has the syllable structure:",o:["7-5-7","5-7-5","5-5-7","7-7-5"],a:1,e:"Traditional haiku: 5-7-5 syllables in three lines."},
+  {q:"A hamartia in Shakespearean tragedy is:",o:["A comedic character","The hero's fatal flaw","A type of soliloquy","The final scene"],a:1,e:"Hamartia is the tragic hero's fatal flaw causing their downfall."},
+  {q:"Which literary movement emphasised reason and classical ideals?",o:["Romanticism","Modernism","Neoclassicism","Naturalism"],a:2,e:"Neoclassicism (17th–18th C) valued reason, order, balance, and classical imitation."},
+  {q:"'Purple Hibiscus' was written by:",o:["Buchi Emecheta","Chimamanda Ngozi Adichie","Flora Nwapa","Sefi Atta"],a:1,e:"Purple Hibiscus (2003) is Chimamanda Ngozi Adichie's debut novel."},
+  {q:"Repetition of consonant sounds at the beginning of words is:",o:["Assonance","Onomatopoeia","Alliteration","Consonance"],a:2,e:"Alliteration repeats initial consonant sounds: 'Peter picked a peck...'"},
+  {q:"Contrast between expected and actual outcome is:",o:["Paradox","Irony","Oxymoron","Euphemism"],a:1,e:"Irony involves a discrepancy between expectation and reality."},
+  {q:"A soliloquy is a speech delivered:",o:["Between two characters","Aloud by a character alone to reveal inner thoughts","By a chorus","As a stage direction"],a:1,e:"A soliloquy reveals a character's thoughts directly to the audience while alone."},
+  {q:"'Animal Farm' by George Orwell is an example of:",o:["A biography","An allegory","A Gothic novel","A stream of consciousness novel"],a:1,e:"Animal Farm is an allegory of the Russian Revolution."},
+  {q:"The 'volta' in a sonnet is:",o:["The final couplet","The rhyme scheme","The thematic turn in argument","The opening line"],a:2,e:"The volta is the 'turn' in a sonnet where the argument shifts."},
+  {q:"'Catharsis' as used by Aristotle refers to:",o:["Building tension","Emotional release in the audience at the end of a tragedy","Introduction of the hero","The moral lesson"],a:1,e:"Catharsis is the purging of pity and fear experienced by the tragedy's audience."},
+  {q:"An omniscient narrator knows:",o:["Only the protagonist's thoughts","Two characters' thoughts","The thoughts of all characters","Only surface actions"],a:2,e:"The omniscient narrator has access to all characters' thoughts and motivations."},
+  {q:"'Ake: The Years of Childhood' is an autobiography by:",o:["Chinua Achebe","J.P. Clark","Wole Soyinka","Christopher Okigbo"],a:2,e:"'Ake' (1981) is Wole Soyinka's memoir of his childhood in Abeokuta."},
+  {q:"A story within a story is called a:",o:["Subplot","Flashback","Frame narrative","Parallel narrative"],a:2,e:"A frame narrative uses an outer story to frame one or more inner stories."},
+  {q:"Giving human qualities to non-human entities is:",o:["Metaphor","Anthropomorphism","Simile","Symbolism"],a:1,e:"Anthropomorphism attributes human traits to animals or objects."},
+  {q:"'Half of a Yellow Sun' is set during:",o:["World War II","The Nigerian Civil War (Biafran War)","The colonial era","The 1983 coup"],a:1,e:"Set before and during the Nigerian-Biafran War (1967–1970) by Chimamanda Adichie."},
+  {q:"The primary setting of Achebe's 'Things Fall Apart' is:",o:["Lagos","Umuofia","Onitsha","Enugu"],a:1,e:"The story is set in Umuofia, a fictional Igbo clan in pre-colonial Nigeria."},
+  {q:"In which literary period did William Shakespeare write his plays?",o:["Medieval period","Renaissance/Elizabethan era","Victorian era","Romantic period"],a:1,e:"Shakespeare (1564–1616) wrote during the Renaissance/Elizabethan era."},
+  {q:"The climax of a story is:",o:["The introduction","The falling action","The moment of greatest tension","The resolution"],a:2,e:"The climax is the turning point of highest dramatic tension in the narrative."},
+  {q:"'No Longer at Ease' is a novel by:",o:["Wole Soyinka","Chinua Achebe","Cyprian Ekwensi","Ola Rotimi"],a:1,e:"No Longer at Ease (1960) by Chinua Achebe — the sequel to Things Fall Apart."},
+  {q:"The term 'foil' in literature refers to:",o:["A character who opposes the villain","A character who contrasts with the protagonist to highlight their traits","A type of metaphor","A narrative flashback"],a:1,e:"A foil is a character whose contrasting qualities highlight specific traits of the protagonist."},
+  {q:"Which of the following is an example of dramatic irony?",o:["The audience and characters both don't know the outcome","The audience knows something the characters don't","Characters know something hidden from each other","The narrator deceives the reader"],a:1,e:"Dramatic irony: the audience has information the characters lack."},
+  {q:"'The Lion and the Jewel' is a play by:",o:["Chinua Achebe","Ola Rotimi","Wole Soyinka","J.P. Clark"],a:2,e:"The Lion and the Jewel (1963) is a play by Wole Soyinka set in a Yoruba village."},
+  {q:"A limerick has the rhyme scheme:",o:["ABAB","ABCABC","AABBA","ABBA"],a:2,e:"A limerick follows AABBA — lines 1, 2, 5 rhyme (longer); lines 3, 4 rhyme (shorter)."},
+  {q:"'Weep Not, Child' was written by:",o:["Chinua Achebe","Ngugi wa Thiong'o","Ben Okri","Ama Ata Aidoo"],a:1,e:"Weep Not, Child (1964) by Kenyan author Ngugi wa Thiong'o — first East African novel in English."},
+  {q:"Which figure of speech uses deliberate exaggeration for effect?",o:["Litotes","Irony","Hyperbole","Paradox"],a:2,e:"Hyperbole is deliberate exaggeration: 'I've told you a million times!'"},
+  {q:"The speaker in a poem is called the:",o:["Author","Narrator","Persona","Protagonist"],a:2,e:"The persona is the voice/speaker of a poem — not necessarily the poet themselves."},
+  {q:"An elegy is a poem that:",o:["Celebrates victory","Mourns the death of a person or laments a loss","Praises God","Tells a heroic story"],a:1,e:"An elegy is a mournful poem lamenting the death of someone or something lost."},
+  {q:"'Kaine' the protagonist of the Nigerian novel 'Season of Anomy' is created by:",o:["Chinua Achebe","Wole Soyinka","John Pepper Clark","Cyprian Ekwensi"],a:1,e:"Season of Anomy (1973) is Wole Soyinka's only novel, with Ofeyi as the protagonist."},
+  {q:"A 'round character' in fiction is:",o:["A character who never changes","A character with a circular journey","A fully developed, complex character with depth","A character with only one trait"],a:2,e:"Round characters are complex, three-dimensional personalities who may change throughout the story."},
+  {q:"The term 'motif' in literature refers to:",o:["The main theme","A recurring element that has symbolic significance","The climax","A type of verse form"],a:1,e:"A motif is a recurring image, symbol, or idea that reinforces the work's themes."},
+  {q:"Which of these is NOT a feature of oral literature?",o:["Performance","Audience participation","Fixed written text","Music and rhythm"],a:2,e:"Oral literature is performed, participatory, and flexible — it has no fixed written text."},
+  {q:"'Sunrise on the Hills' is a poem by:",o:["Wole Soyinka","Henry Wadsworth Longfellow","J.P. Clark","Langston Hughes"],a:1,e:"'Sunrise on the Hills' is a famous poem by Henry Wadsworth Longfellow."},
+  {q:"An apostrophe (as a figure of speech) involves:",o:["Showing possession","Addressing an absent or abstract person/thing directly","Comparing two things","A pause in narration"],a:1,e:"Apostrophe as a literary device: direct address to an absent or abstract entity."},
+  {q:"The metre of a poem with alternating stressed and unstressed syllables is called:",o:["Spondee","Iamb","Trochee","Dactyl"],a:1,e:"An iamb is an unstressed syllable followed by a stressed one (da-DUM). Five iambs = iambic pentameter."},
+  {q:"'Chike and the River' is a children's novel by:",o:["Wole Soyinka","Chinua Achebe","Flora Nwapa","Ben Okri"],a:1,e:"Chike and the River (1966) is a children's novel by Chinua Achebe."},
+  {q:"The narrative technique where the story is told backwards is:",o:["Stream of consciousness","In medias res","Reverse chronology","Frame narrative"],a:2,e:"Reverse chronology presents events in reverse order — from the end to the beginning."},
+  {q:"A symbol in literature is:",o:["A direct comparison using 'like'","Something that represents something else beyond its literal meaning","A word that sounds like what it means","A repeated sound pattern"],a:1,e:"A symbol is an object, person, or event that carries meaning beyond its literal identity."},
+  {q:"The setting of a story contributes to its:",o:["Metre only","Mood, theme, and character development","Rhyme scheme","Plot summary"],a:1,e:"Setting influences mood (atmosphere), reflects themes, and shapes character behaviour."},
+  {q:"Which of the following plays is by J.P. Clark?",o:["The Trials of Brother Jero","Song of a Goat","A Dance of the Forests","The Road"],a:1,e:"Song of a Goat (1961) is a tragedy by J.P. Clark. The others are by Wole Soyinka."},
+  {q:"Free verse is poetry that:",o:["Has no meaning","Follows strict rhyme and metre","Has no regular rhyme scheme or metre","Is always about nature"],a:2,e:"Free verse poetry does not follow fixed rhyme schemes or metrical patterns."},
+  {q:"An unreliable narrator is one who:",o:["Only tells the story from one character's view","Provides a biased, incomplete, or false account","Knows everything about all characters","Speaks in second person"],a:1,e:"An unreliable narrator's credibility is compromised — the reader cannot fully trust their account."},
+  {q:"'Efuru' is the first novel by a Nigerian woman, written by:",o:["Buchi Emecheta","Chimamanda Adichie","Flora Nwapa","Adaora Lily Ulasi"],a:2,e:"Efuru (1966) by Flora Nwapa was the first published novel by a Nigerian woman."},
+  {q:"Which of the following is an example of onomatopoeia?",o:["He is as fast as lightning","The thunder roared angrily","The bees buzzed in the garden","The night was cold and silent"],a:2,e:"Onomatopoeia: 'buzzed' imitates the sound of bees."},
+  {q:"'In Memoriam A.H.H.' is an elegy written by:",o:["William Shakespeare","Alfred Lord Tennyson","John Keats","T.S. Eliot"],a:1,e:"Alfred Lord Tennyson wrote 'In Memoriam A.H.H.' (1850) mourning his friend Arthur Henry Hallam."},
+  {q:"The Aristotelian unities in drama are the unities of:",o:["Time, place and action","Character, plot and theme","Tragedy, comedy and epic","Setting, dialogue and costume"],a:0,e:"Aristotle's three dramatic unities: action (single plot), time (within one day), place (single location)."},
+],
+"Government":[
+  {q:"Parliamentary sovereignty means:",o:["The executive cannot be questioned","Parliament can make or unmake any law without limitation","The judiciary overrides parliament","Citizens have absolute rights"],a:1,e:"Parliamentary sovereignty: parliament is the supreme legal authority."},
+  {q:"Fundamental human rights in Nigeria's 1999 Constitution are in:",o:["Chapter I","Chapter II","Chapter III","Chapter IV"],a:3,e:"Fundamental Human Rights are in Chapter IV, Sections 33–46."},
+  {q:"Which electoral system best represents minority groups?",o:["First-past-the-post","Two-round system","Proportional representation","Block voting"],a:2,e:"Proportional representation allocates seats based on vote share."},
+  {q:"Montesquieu's doctrine of separation of powers aims to:",o:["Concentrate power","Prevent tyranny by distributing power","Give judiciary supreme authority","Strengthen the executive"],a:1,e:"Separation of powers prevents any single branch from becoming tyrannical."},
+  {q:"Which is NOT a feature of a federal system?",o:["Division of powers between central and regional governments","A written constitution","Supremacy of the central legislature over all matters","An independent judiciary"],a:2,e:"In a federation, regional governments have reserved powers — the centre is NOT supreme on all matters."},
+  {q:"Public opinion primarily influences government through:",o:["The military","Elections, pressure groups, and mass media","The civil service","Foreign governments"],a:1,e:"Public opinion shapes policy via elections, lobbying, and media pressure."},
+  {q:"Dicey's 'rule of law' includes:",o:["Supremacy of arbitrary power","Equality before the law for all citizens","Absolute power of legislature","Dominance of the executive"],a:1,e:"Dicey: supremacy of regular law, equality before the law, constitution as result of ordinary law."},
+  {q:"Which of the following is a unitary state?",o:["Nigeria","USA","France","Germany"],a:2,e:"France has a unitary system — sovereign power is concentrated centrally."},
+  {q:"The African Union (AU) replaced which organisation in 2002?",o:["ECOWAS","Organisation of African Unity (OAU)","Non-Aligned Movement","Commonwealth of Nations"],a:1,e:"AU (2002) succeeded the OAU (1963)."},
+  {q:"Presidential veto power means the power to:",o:["Introduce bills","Refuse to sign a bill into law","Dissolve parliament","Amend the constitution"],a:1,e:"A veto allows the executive to reject a bill passed by the legislature."},
+  {q:"Pressure groups differ from political parties because they:",o:["Have more members","Influence policy without seeking to form government","Contest elections","Are funded by government"],a:1,e:"Pressure groups influence policy from outside government without seeking power themselves."},
+  {q:"'Checks and balances' ensures that:",o:["One branch monitors and limits the others","The judiciary makes all laws","The executive is supreme","Parliament cannot be dissolved"],a:0,e:"Checks and balances allow each branch to restrain the others."},
+  {q:"Primary education in Nigeria is the responsibility of:",o:["Federal government","State government","Local government","None of the above"],a:2,e:"Primary education is a local government function under the concurrent legislative list."},
+  {q:"Coup d'état is best described as:",o:["Peaceful transfer of power","Sudden illegal seizure of government","Constitutional amendment","Vote of no confidence"],a:1,e:"A coup d'état is the sudden, often violent seizure of power from a government."},
+  {q:"Final constitutional interpretation in Nigeria is done by:",o:["National Assembly","Federal Executive Council","Supreme Court","INEC"],a:2,e:"The Supreme Court of Nigeria is the apex court for constitutional interpretation."},
+  {q:"'Legitimacy' in politics means:",o:["Legal authority backed by force","The right to rule based on consent of the governed","The ability to win elections","Military strength"],a:1,e:"Legitimacy is the acceptance that a government has the right to govern — based on consent."},
+  {q:"Nigeria's National Assembly has two chambers. The Senate has how many seats?",o:["360","109","120","200"],a:1,e:"The Senate has 109 seats (3 per state × 36 states + 1 for FCT). House of Reps has 360."},
+  {q:"The Universal Declaration of Human Rights was adopted by the UN in:",o:["1945","1948","1950","1960"],a:1,e:"UDHR was adopted on 10 December 1948."},
+  {q:"Sovereignty means:",o:["The ability to levy taxes","Supreme independent authority over territory and people","The power of courts to review laws","The right to vote"],a:1,e:"Sovereignty is the absolute supreme authority of a state within its borders."},
+  {q:"'Gerrymander' refers to:",o:["Election fraud","Manipulation of electoral boundaries to favour a party","Bribing voters","Cancellation of elections"],a:1,e:"Gerrymandering draws district lines to give one party an unfair advantage."},
+  {q:"The concept of 'popular sovereignty' holds that:",o:["The monarch is supreme","Power derives from and resides in the people","The military controls government","Sovereignty belongs to the legislature"],a:1,e:"Popular sovereignty means political authority derives from the consent of the governed."},
+  {q:"A bicameral legislature has:",o:["One chamber","Two chambers","Three chambers","Four chambers"],a:1,e:"Bicameral legislature has two chambers (e.g. Senate and House of Representatives)."},
+  {q:"Which body in Nigeria is responsible for the prevention and investigation of financial crimes?",o:["NAFDAC","EFCC","INEC","NCC"],a:1,e:"The Economic and Financial Crimes Commission (EFCC) investigates financial crimes in Nigeria."},
+  {q:"The principle of 'collective responsibility' in a cabinet system means:",o:["Individual ministers are solely responsible","All ministers publicly support cabinet decisions or resign","Citizens share government responsibilities","Decisions must be unanimous"],a:1,e:"Collective responsibility: cabinet members publicly support all decisions — dissenters must resign."},
+  {q:"Which type of constitution is NOT written in a single document?",o:["Rigid constitution","Federal constitution","Unwritten constitution","Republican constitution"],a:2,e:"An unwritten (uncodified) constitution exists in statutes, conventions, and precedents — no single document (e.g. UK, Nigeria pre-1960)."},
+  {q:"The highest court in Nigeria is the:",o:["Court of Appeal","High Court","Supreme Court","Federal High Court"],a:2,e:"The Supreme Court of Nigeria is the highest court, with final appellate jurisdiction."},
+  {q:"Which ECOWAS country uses the CFA Franc?",o:["Nigeria","Ghana","Senegal","Sierra Leone"],a:2,e:"Senegal (and most Francophone West African states) use the CFA Franc. Nigeria uses the Naira, Ghana the Cedi."},
+  {q:"The right to vote is called:",o:["Habeas corpus","Suffrage","Sovereignty","Franchise"],a:1,e:"Suffrage (franchise) is the legal right to vote in political elections."},
+  {q:"In a parliamentary system, the Prime Minister is accountable to:",o:["The monarch","The people directly","The parliament/legislature","The military"],a:2,e:"In a parliamentary system, the Prime Minister and cabinet are accountable to parliament and can be removed by a vote of no confidence."},
+  {q:"The Nigerian Constitution that ushered in the Second Republic was the:",o:["1963 Constitution","1979 Constitution","1989 Constitution","1999 Constitution"],a:1,e:"The 1979 Constitution established the Second Republic under President Shehu Shagari."},
+  {q:"'Cabinet government' is associated with which system?",o:["Presidential system","Parliamentary system","Military rule","Theocracy"],a:1,e:"Cabinet government is a feature of parliamentary systems where the executive (PM + cabinet) is drawn from and responsible to the legislature."},
+  {q:"Which organ of the United Nations has the power to impose sanctions?",o:["General Assembly","International Court of Justice","Security Council","Secretariat"],a:2,e:"The UN Security Council can impose economic sanctions and authorise military action."},
+  {q:"A referendum is:",o:["An election to choose a leader","A vote by the people on a specific issue","A military overthrow","A parliamentary debate"],a:1,e:"A referendum is a direct vote in which the electorate is asked to vote on a particular proposal or policy."},
+  {q:"The term 'apartheid' refers to:",o:["A form of democracy","A policy of racial segregation formerly practised in South Africa","A type of military government","Pan-African unity"],a:1,e:"Apartheid was the South African government's institutionalised system of racial segregation (1948–1994)."},
+  {q:"Judicial independence means:",o:["Judges are elected by the public","The judiciary operates free from executive and legislative interference","Judges make any law they wish","The judiciary controls the government"],a:1,e:"Judicial independence ensures courts can make decisions based on law without political pressure."},
+  {q:"Which of the following best describes 'democracy'?",o:["Rule by the military","Rule by a religious authority","Government by the people, for the people","Rule by a single party"],a:2,e:"Democracy (Greek: demos=people, kratos=rule) is a system where government derives authority from the consent of the governed."},
+  {q:"An ombudsman's role is to:",o:["Make laws","Investigate public complaints against government administration","Command the military","Control monetary policy"],a:1,e:"An ombudsman investigates complaints from citizens about unfair or improper government administration."},
+  {q:"In Nigeria, how many states are in the federation?",o:["30","34","36","40"],a:2,e:"Nigeria has 36 states plus the Federal Capital Territory (FCT), Abuja."},
+  {q:"Which of the following is a characteristic of totalitarianism?",o:["Multi-party elections","Protection of civil liberties","Single party controlling all aspects of public and private life","Strong judicial independence"],a:2,e:"Totalitarianism involves a single party/leader exercising total control over political, economic, and social life."},
+  {q:"The idea of 'social contract' was primarily developed by:",o:["Karl Marx, Friedrich Engels","Thomas Hobbes, John Locke, Jean-Jacques Rousseau","Plato, Aristotle","Machiavelli, Montesquieu"],a:1,e:"Social contract theorists — Hobbes (Leviathan), Locke (Two Treatises), and Rousseau (Social Contract) — argued that political authority is based on agreement between rulers and the governed."},
+  {q:"The process by which citizens gain political knowledge and values is called:",o:["Political recruitment","Political socialisation","Political participation","Political communication"],a:1,e:"Political socialisation is the process by which individuals acquire political beliefs, values, and behaviours through family, school, media, etc."},
+  {q:"Which of these is a feature of a confederation?",o:["Strong central government","Member states surrender all sovereignty","Member states retain sovereignty and the centre has limited power","Uniform laws throughout"],a:2,e:"In a confederation, member states retain full sovereignty — the central body has only limited delegated powers."},
+  {q:"The concept of 'accountability' in government means:",o:["Leaders are not answerable to anyone","Leaders must explain and justify their actions to the public","Government operates in secret","Officials choose their own salaries"],a:1,e:"Accountability requires that government officials are answerable to the public and can be held responsible for their decisions."},
+  {q:"A state of emergency in Nigeria can be declared by the:",o:["Senate alone","President, with National Assembly approval","Governor alone","Supreme Court"],a:1,e:"Section 305 of the 1999 Constitution: the President may declare a state of emergency, subject to approval by two-thirds of the National Assembly."},
+  {q:"Which of the following is NOT a function of a political party?",o:["Recruiting political leaders","Aggregating public interests","Making judicial decisions","Forming government"],a:2,e:"Making judicial decisions is the function of the judiciary, not political parties."},
+  {q:"An oligarchy is a government controlled by:",o:["The majority of the population","A small group of people","A single individual","Religious leaders only"],a:1,e:"Oligarchy is rule by a small, powerful group — often defined by wealth, family, military power, or education."},
+  {q:"The headquarters of the African Union (AU) is in:",o:["Nairobi, Kenya","Lagos, Nigeria","Addis Ababa, Ethiopia","Cairo, Egypt"],a:2,e:"The African Union headquarters is in Addis Ababa, Ethiopia."},
+  {q:"Which of the following describes 'bureaucracy'?",o:["Rule by the military","A system of government administration by officials following strict rules","Rule by religious clergy","Direct democracy"],a:1,e:"Bureaucracy is a system of administration characterised by hierarchical authority, clear rules, and specialised roles."},
+  {q:"The Universal Adult Suffrage means:",o:["Only educated adults vote","Only men vote","All adults of voting age may vote regardless of sex, wealth or education","Only property owners vote"],a:2,e:"Universal adult suffrage grants the right to vote to all adults meeting minimum age requirements, regardless of gender, wealth, or education."},
+  {q:"A vote of 'no confidence' in a parliamentary system results in:",o:["The monarch taking power","The government resigning or calling elections","The military taking over","The constitution being suspended"],a:1,e:"A vote of no confidence passed against the government forces the PM and cabinet to resign or seek dissolution of parliament and new elections."},
+],
+"Economics":[
+  {q:"The Phillips Curve shows the relationship between:",o:["Inflation and GDP","Unemployment and inflation","Money supply and interest rates","Exports and imports"],a:1,e:"Short-run inverse relationship: lower unemployment tends to correlate with higher inflation."},
+  {q:"Monopolistic competition is characterised by:",o:["One seller","Two sellers","Many sellers of differentiated products","Perfect information"],a:2,e:"Monopolistic competition: many sellers, differentiated products, free entry."},
+  {q:"If MPC = 0.8, the multiplier is:",o:["0.2","4","5","8"],a:2,e:"Multiplier=1/(1-MPC)=1/0.2=5."},
+  {q:"A negative externality occurs when:",o:["A firm earns extra profit","Third parties bear costs not reflected in the market price","Government subsidises a product","Demand exceeds supply"],a:1,e:"Negative externality (e.g. pollution) imposes costs on third parties not in the transaction."},
+  {q:"'Terms of trade' refers to:",o:["Rules governing trade agreements","The ratio of export prices to import prices","Volume of goods exported","Tariff rates on imports"],a:1,e:"Terms of trade = (export price index / import price index) × 100."},
+  {q:"Which is an instrument of monetary policy?",o:["Government expenditure","Open market operations","Personal income tax","Import quotas"],a:1,e:"Open market operations (buying/selling government bonds) control money supply."},
+  {q:"Price elasticity of demand for a necessity like salt is likely to be:",o:["Highly elastic","Perfectly elastic","Inelastic (PED < 1)","Perfectly inelastic"],a:2,e:"Necessities have few substitutes — demand is inelastic (PED < 1)."},
+  {q:"In a command economy, fundamental economic questions are answered by:",o:["Market forces","The government","Individual households","International organisations"],a:1,e:"In a command/planned economy, the government makes all decisions."},
+  {q:"Improved technology causes the supply curve to shift:",o:["Left (decrease)","Right (increase)","Upward","Not at all"],a:1,e:"Technology reduces production costs → more supplied at every price → supply curve shifts right."},
+  {q:"The theory of comparative advantage was developed by:",o:["Adam Smith","John Maynard Keynes","David Ricardo","Milton Friedman"],a:2,e:"David Ricardo (1817) — countries should specialise in goods with lower opportunity cost."},
+  {q:"If nominal GDP is ₦200 billion and GDP deflator is 125, real GDP =",o:["₦160 billion","₦250 billion","₦175 billion","₦125 billion"],a:0,e:"Real GDP=(200/125)×100=₦160 billion."},
+  {q:"A natural monopoly arises because:",o:["Government grants exclusive rights","High fixed costs make one firm most efficient","The firm has a superior product","Legal entry barriers exist"],a:1,e:"Natural monopoly: economies of scale make one firm serving the whole market most efficient."},
+  {q:"'Stagflation' refers to:",o:["High growth and low inflation","Low unemployment and high inflation","High inflation + high unemployment + low growth","Deflation and high growth"],a:2,e:"Stagflation combines stagnant growth, high unemployment, and high inflation."},
+  {q:"Income elasticity for a Giffen good is:",o:["Positive","Negative","Zero","Greater than 1"],a:1,e:"Giffen goods are inferior goods with negative income elasticity."},
+  {q:"Unemployment benefits are classified as:",o:["Government spending on infrastructure","Transfer payments","Tax revenue","Investment expenditure"],a:1,e:"Transfer payments are one-way government payments with no direct production."},
+  {q:"The 'invisible hand' concept was introduced by:",o:["Karl Marx","John M. Keynes","Adam Smith","Alfred Marshall"],a:2,e:"Adam Smith's 'invisible hand' (Wealth of Nations, 1776) describes markets coordinating through self-interest."},
+  {q:"When MC < AC, average cost is:",o:["Rising","Constant","Falling","At minimum"],a:2,e:"When MC < AC, each unit costs less than the average, pulling AC down."},
+  {q:"A balance of payments deficit means:",o:["Exports exceed imports","Total payments to foreigners exceed total receipts from foreigners","Government spends more than revenue","Inflation exceeds growth"],a:1,e:"BOP deficit: total outflows (imports + capital) exceed total inflows from foreigners."},
+  {q:"Which is NOT a function of money?",o:["Medium of exchange","Store of value","Means of production","Standard of deferred payment"],a:2,e:"The four functions of money: medium of exchange, store of value, unit of account, standard of deferred payment."},
+  {q:"The Laffer Curve illustrates that:",o:["Higher taxes always increase revenue","Tax revenue is zero at both 0% and 100% tax rates","Lower taxes always reduce revenue","Tax rates and GDP are unrelated"],a:1,e:"At 0% tax revenue=₦0; at 100% nobody works so revenue=₦0. Optimal rate lies in between."},
+  {q:"The concept of 'utility' in economics refers to:",o:["Usefulness of a machine","The satisfaction gained from consuming a good or service","The price of a product","The total revenue of a firm"],a:1,e:"Utility is the satisfaction or pleasure derived from consuming goods or services."},
+  {q:"A 'merit good' is one that:",o:["The market over-provides","Is provided by government because the market under-provides it","Is harmful to consumers","Has no positive externalities"],a:1,e:"Merit goods (education, healthcare) are under-provided by markets because individuals undervalue their benefits."},
+  {q:"The law of diminishing marginal utility states that:",o:["As price falls, demand rises","As more units are consumed, additional satisfaction from each unit decreases","Output increases with more labour","Revenue always declines with lower prices"],a:1,e:"Each additional unit consumed yields less additional satisfaction than the previous one."},
+  {q:"Perfect competition requires all EXCEPT:",o:["Many buyers and sellers","Homogeneous products","Imperfect information","Free entry and exit"],a:2,e:"Perfect competition requires perfect information. Imperfect information is NOT a requirement."},
+  {q:"The difference between visible exports and visible imports is the:",o:["Balance of payments","Balance of trade","Current account","Capital account"],a:1,e:"Balance of trade = visible exports minus visible imports (goods only, excluding services)."},
+  {q:"Fiscal policy refers to:",o:["Central bank control of money supply","Government decisions on taxation and expenditure","Setting interest rates","International trade agreements"],a:1,e:"Fiscal policy = government use of taxation and public spending to influence the economy."},
+  {q:"Which of the following causes demand-pull inflation?",o:["Higher raw material costs","Increase in money wages","Excess aggregate demand over supply","Higher import prices"],a:2,e:"Demand-pull inflation: too much money chasing too few goods — aggregate demand exceeds aggregate supply."},
+  {q:"The income effect of a wage increase means workers may work:",o:["More hours always","Fewer hours, as they can afford more leisure","The same number of hours","More hours only if overtime is paid"],a:1,e:"Income effect: higher wages increase real income — workers may prefer more leisure (substitution effect works the opposite way)."},
+  {q:"Which of these is a public sector organisation in Nigeria?",o:["Dangote Group","Zenith Bank","Nigerian National Petroleum Corporation (NNPC)","MTN Nigeria"],a:2,e:"NNPC is a state-owned enterprise (public sector). The others are private sector organisations."},
+  {q:"Economic rent is the payment made to a factor of production:",o:["In excess of its transfer earnings","Equal to its marginal product","For its basic maintenance","To cover its depreciation"],a:0,e:"Economic rent = earnings above the minimum required to keep a factor in its current use (transfer earnings)."},
+  {q:"The concept of 'crowding out' suggests that increased government borrowing:",o:["Increases private investment","Reduces private investment by raising interest rates","Has no effect on interest rates","Always reduces inflation"],a:1,e:"Crowding out: heavy government borrowing competes for loanable funds, raising interest rates and reducing private investment."},
+  {q:"Which of the following is an example of a regressive tax?",o:["Progressive income tax","Inheritance tax","VAT (Value Added Tax)","Corporate tax"],a:2,e:"VAT is regressive — it takes a larger proportion of income from lower-income earners."},
+  {q:"The ECOWAS was established in:",o:["1960","1963","1975","1980"],a:2,e:"The Economic Community of West African States (ECOWAS) was established on 28 May 1975 in Lagos."},
+  {q:"Keynes argued that during a recession, the government should:",o:["Cut spending and raise taxes","Increase government spending to stimulate aggregate demand","Reduce money supply","Leave the economy to self-correct"],a:1,e:"Keynesian economics: during recessions, governments should increase spending (fiscal stimulus) to boost aggregate demand."},
+  {q:"Which of the following best describes 'oligopoly'?",o:["One dominant seller","Many small sellers","A few large sellers dominating the market","Perfect competition among equals"],a:2,e:"Oligopoly: a few large firms dominate the market (e.g. telecoms, oil companies)."},
+  {q:"The Gini coefficient measures:",o:["Economic growth rate","Income inequality in a country","Inflation rate","Level of government debt"],a:1,e:"The Gini coefficient ranges from 0 (perfect equality) to 1 (perfect inequality) — measures income distribution."},
+  {q:"When a consumer's real income falls, and they buy MORE of a good, that good is:",o:["A normal good","A luxury good","An inferior good","A complementary good"],a:2,e:"Inferior goods have negative income elasticity — demand rises as income falls."},
+  {q:"The multiplier effect states that an initial injection of spending leads to:",o:["The same increase in national income","A smaller increase in national income","A larger increase in national income","No change in national income"],a:2,e:"Multiplier effect: an initial spending injection leads to a larger final increase in national income."},
+  {q:"Cost-push inflation is caused by:",o:["Increase in aggregate demand","Rise in production costs (e.g. wages, raw materials)","Government deficit spending","Fall in interest rates"],a:1,e:"Cost-push inflation: rising production costs (higher wages, fuel, raw materials) push up prices."},
+  {q:"Which of the following is a characteristic of a mixed economy?",o:["Government controls all means of production","Private sector controls all means of production","Both private and public sectors operate together","Only foreign firms operate"],a:2,e:"A mixed economy combines private enterprise with government intervention and public ownership."},
+  {q:"The concept of 'deadweight loss' arises from:",o:["Efficient markets","Taxes or monopoly that cause market inefficiency","Perfect competition","Subsidies that exactly match costs"],a:1,e:"Deadweight loss is the loss of economic efficiency (welfare) caused by taxes, price controls, or monopoly."},
+  {q:"A budget deficit occurs when:",o:["Tax revenue exceeds government expenditure","Government expenditure exceeds tax revenue","Exports exceed imports","Savings exceed investment"],a:1,e:"Budget deficit: government spending > tax revenue. The difference is borrowed."},
+  {q:"Which of the following would increase the money supply?",o:["Central bank selling bonds","Central bank buying bonds","Raising the cash reserve ratio","Increasing the discount rate"],a:1,e:"When the central bank buys bonds (open market operation), it injects money into the economy, increasing money supply."},
+  {q:"The concept of 'economies of scale' means:",o:["Costs rise as output rises","Average costs fall as output rises","Revenue rises with smaller output","Fixed costs increase with output"],a:1,e:"Economies of scale: as a firm increases output, average (unit) costs fall due to spreading fixed costs."},
+  {q:"Which institution is responsible for issuing currency in Nigeria?",o:["Federal Ministry of Finance","Nigerian Stock Exchange","Central Bank of Nigeria","National Planning Commission"],a:2,e:"The Central Bank of Nigeria (CBN) is the sole institution authorised to issue and regulate currency."},
+  {q:"A 'complementary good' is one that:",o:["Can be used in place of another good","Is used together with another good","Has negative income elasticity","Has perfectly elastic demand"],a:1,e:"Complementary goods are consumed together — e.g. cars and petrol. A fall in the price of one raises demand for both."},
+  {q:"Privatisation refers to:",o:["Government taking over private companies","Transfer of government-owned enterprises to private ownership","Nationalisation of foreign firms","Taxing private sector profits"],a:1,e:"Privatisation is the transfer of state-owned enterprises to private individuals or companies."},
+  {q:"The Consumer Price Index (CPI) measures:",o:["Changes in stock market prices","Changes in prices of a basket of goods and services over time","GDP growth rate","Exchange rate fluctuations"],a:1,e:"CPI tracks price changes of a representative basket of consumer goods and services — used to measure inflation."},
+  {q:"Which of the following is a direct tax?",o:["VAT","Customs duty","Personal income tax","Excise duty"],a:2,e:"Direct taxes are levied directly on income or wealth (e.g. income tax, corporation tax). VAT and customs duty are indirect taxes."},
+],
+"Commerce":[
+  {q:"The document authorising a company to commence business in Nigeria:",o:["Memorandum of Association","Certificate of Incorporation","Certificate of Trading","Prospectus"],a:1,e:"The Certificate of Incorporation from the CAC formally recognises a company's legal existence."},
+  {q:"A 'tariff' in international trade is:",o:["A ban on imports","A tax on imported goods","A subsidy to exporters","A quota on production"],a:1,e:"A tariff is a tax/duty on imported goods to protect domestic industries or generate revenue."},
+  {q:"Which insurance covers a ship and its cargo?",o:["Fire insurance","Marine insurance","Life insurance","Motor insurance"],a:1,e:"Marine insurance covers risks to ships and cargo against sea perils."},
+  {q:"A debenture is a form of:",o:["Share capital","Long-term loan capital","Current liability","Government tax"],a:1,e:"A debenture is a written debt instrument — long-term loan to a company bearing fixed interest."},
+  {q:"A Public Limited Company (PLC) differs from a private company because:",o:["PLCs are owned by government","PLCs can offer shares to the public","Private companies have more shareholders","PLCs pay no taxes"],a:1,e:"A PLC can sell shares to the public via a stock exchange; private companies cannot."},
+  {q:"The document showing details of goods sold and the amount owed is a/an:",o:["Receipt","Purchase order","Invoice","Statement of account"],a:2,e:"An invoice specifies goods/services sold, quantities, and amount payable."},
+  {q:"A 'del credere' agent:",o:["Sells goods for a principal","Guarantees payment to principal if buyer defaults","Buys foreign currency","Manages a port"],a:1,e:"A del credere agent guarantees the buyer will pay — compensates principal if buyer defaults."},
+  {q:"A Warehouse Receipt is important because it:",o:["Authorises export","Proves ownership of stored goods and can be collateral for loans","Confirms payment","Lists cargo on a ship"],a:1,e:"A warehouse receipt proves ownership of stored goods and can secure bank loans."},
+  {q:"Which is NOT a channel of distribution?",o:["Retailer","Wholesaler","Agent","Manufacturer's accountant"],a:3,e:"Distribution channels: manufacturers, agents, wholesalers, retailers. An accountant is not one."},
+  {q:"The Stock Exchange primarily provides a market for:",o:["Agricultural produce","Second-hand goods","Company shares and government securities","Foreign currencies"],a:2,e:"The Stock Exchange is a regulated market for trading company shares, bonds, and government securities."},
+  {q:"A letter of credit in international trade is issued by:",o:["The exporter","The importer's bank","The shipping company","The port authority"],a:1,e:"The importer's bank issues a letter of credit, guaranteeing payment to the exporter."},
+  {q:"'Factoring' in business means:",o:["Producing goods in a factory","Selling accounts receivable to a third party at a discount","Distributing profits to shareholders","Calculating production costs"],a:1,e:"Factoring: selling receivables (debts owed by customers) to a factor for immediate cash."},
+  {q:"Home trade refers to:",o:["Trading from home online","Buying and selling within a country's borders","International trade","Trading with neighbouring countries"],a:1,e:"Home (domestic) trade = buying and selling within a single country."},
+  {q:"A sole trader's main disadvantage is:",o:["Simple to set up","Full control","Unlimited personal liability for business debts","No profit sharing"],a:2,e:"Sole trader: unlimited liability — personal assets can be seized to pay business debts."},
+  {q:"'Lender of last resort' means the central bank:",o:["Gives loans to the public","Lends to commercial banks facing liquidity crises","Sets tariff rates","Controls stock market prices"],a:1,e:"As lender of last resort, the central bank provides emergency liquidity to banks to prevent collapse."},
+  {q:"Entrepôt trade involves:",o:["Exporting locally produced goods","Importing and re-exporting goods, often with added value","Barter exchange","Trading without documentation"],a:1,e:"Entrepôt trade: importing goods in bulk and re-exporting them (e.g. Singapore, Dubai)."},
+  {q:"A partnership's key feature is:",o:["Limited to one owner","Can sell shares to the public","Partners share profit/loss with joint liability","Owned by government"],a:2,e:"Partnership: 2–20 persons sharing profits, losses, management, and typically with unlimited liability."},
+  {q:"'Consignment' in trade means:",o:["Signing a contract","Goods sent to an agent to sell on behalf of the owner","Importing goods duty-free","Paying for goods in advance"],a:1,e:"Consignment: goods sent to an agent (consignee) to sell on the owner's (consignor's) behalf."},
+  {q:"A 'bear' in the stock market expects prices to:",o:["Rise and buys shares","Fall and sells shares","Stay stable","Rise steeply"],a:1,e:"A bear expects prices to fall and sells. A bull expects prices to rise and buys."},
+  {q:"The primary purpose of advertising is to:",o:["Reduce production costs","Inform, persuade and remind consumers to stimulate demand","Train employees","Pay dividends"],a:1,e:"Advertising informs, persuades, and reminds consumers to boost demand and sales."},
+  {q:"Which type of business has the most complex formation requirements?",o:["Sole proprietorship","Partnership","Private limited company","Public limited company"],a:3,e:"A PLC has the most complex requirements — it must issue a prospectus, meet capital requirements, and comply with stock exchange rules."},
+  {q:"The Memorandum of Association sets out a company's:",o:["Internal management rules","Relationship with outsiders: name, objectives, capital","Dividend policy","Employee contracts"],a:1,e:"The Memorandum of Association defines the company's external constitution: name, registered office, objects, liability, and share capital."},
+  {q:"FOB (Free On Board) means the seller is responsible for goods:",o:["Until delivery to buyer's door","Until loaded onto the ship at the port of origin","From port of destination","At all times"],a:1,e:"FOB: seller bears cost and risk until goods are loaded onto the ship at origin port. Buyer takes risk thereafter."},
+  {q:"Which document is sent by a buyer to a supplier requesting goods?",o:["Invoice","Receipt","Purchase order","Debit note"],a:2,e:"A purchase order (PO) is sent by the buyer to the seller formally requesting goods/services."},
+  {q:"A cooperative society distributes surplus as:",o:["Dividends based on shareholding","Bonuses to management","Dividends (rebates) based on members' trade with the cooperative","Government grants"],a:2,e:"Cooperatives distribute surplus as dividends/rebates proportional to each member's transactions with the co-op."},
+  {q:"Trade by barter involves:",o:["Exchanging goods for money","Exchanging goods directly for other goods without money","Selling goods on credit","International trade agreements"],a:1,e:"Barter is the direct exchange of goods and services without using money as a medium."},
+  {q:"The principal documents in international trade include all EXCEPT:",o:["Bill of lading","Invoice","Certificate of origin","Lease agreement"],a:3,e:"Trade documents include bill of lading, invoice, certificate of origin, insurance certificate. A lease agreement is not a trade document."},
+  {q:"A bank that accepts deposits and gives loans to the public is a:",o:["Central bank","Development bank","Commercial bank","Merchant bank"],a:2,e:"Commercial banks are retail banks that accept public deposits and make loans."},
+  {q:"Dumping in international trade means:",o:["Illegal disposal of waste","Selling goods in a foreign market below cost or home price","Excessive tariffs on imports","Restricting foreign exports"],a:1,e:"Dumping: exporting goods at prices below production cost or home market price to undercut foreign competitors."},
+  {q:"Which of these is a visible export?",o:["Banking services","Tourism revenue","Crude oil sales","Insurance services"],a:2,e:"Visible exports are tangible goods. Crude oil is a physical commodity (visible). Banking, tourism, insurance are invisible (service) exports."},
+  {q:"Hire purchase allows a buyer to:",o:["Rent goods indefinitely","Take possession and use goods while paying in instalments, owning them after final payment","Buy goods at a discount","Return goods at any time"],a:1,e:"Hire purchase: buyer takes possession of goods, pays instalments, and ownership transfers after the final payment."},
+  {q:"The Articles of Association govern a company's:",o:["External relations","Internal management and operation","Relationship with government","Tax obligations"],a:1,e:"Articles of Association set out internal rules: meetings, voting rights, directors' powers, dividend policy."},
+  {q:"A 'quota' in international trade is:",o:["A tax on imports","A limit on the quantity of goods that can be imported","A subsidy on exports","A complete ban on trade"],a:1,e:"An import quota sets a maximum quantity of a specific good that can be imported in a given period."},
+  {q:"Goodwill in accounting refers to:",o:["The value of physical assets","The monetary value of a business's reputation, brand, and customer loyalty","Cash in bank","Annual profit"],a:1,e:"Goodwill is the intangible asset representing reputation, customer relationships, and brand value beyond net tangible assets."},
+  {q:"Which of these is a disadvantage of a public limited company?",o:["Limited access to capital","Cannot sell shares","Subject to extensive regulation and loss of control possible","No perpetual succession"],a:2,e:"PLCs face heavy regulation (SEC, stock exchange rules), public scrutiny, and risk of hostile takeovers."},
+  {q:"The term 'liquidity' in banking means:",o:["The ability to make profit","The ability to meet financial obligations promptly using available cash","Total assets of the bank","The interest rate charged"],a:1,e:"Liquidity is the ability to quickly convert assets to cash to meet obligations as they fall due."},
+  {q:"A promissory note is:",o:["A bank's guarantee of payment","A written promise by a debtor to pay a specific sum at a specified date","A receipt for goods stored","A share certificate"],a:1,e:"A promissory note is an unconditional written promise to pay a specified amount at a future date."},
+  {q:"Which of the following is NOT a function of a wholesaler?",o:["Breaking bulk","Providing storage","Selling directly to final consumers","Providing credit to retailers"],a:2,e:"Wholesalers sell to retailers, not final consumers. Selling directly to consumers is a retailer's function."},
+  {q:"The 'ceiling price' (price maximum) set by government results in:",o:["Surplus","Shortage","Equilibrium","Increased profits for sellers"],a:1,e:"A price ceiling set below equilibrium price prevents the market from clearing — quantity demanded exceeds quantity supplied (shortage)."},
+  {q:"Which of the following describes a 'cheque'?",o:["A loan from a bank","A written order instructing a bank to pay a specified amount to a named person","A fixed deposit certificate","A bank guarantee"],a:1,e:"A cheque is a negotiable instrument instructing a bank to pay a specified sum from the drawer's account to the payee."},
+  {q:"The role of an underwriter in insurance is to:",o:["Collect premiums only","Assess risks and determine the terms and premiums of insurance policies","Pay all claims without assessment","Market insurance products"],a:1,e:"An underwriter assesses the risk of insuring a person or asset and determines the premium and coverage terms."},
+  {q:"Home trade is divided into:",o:["Export and import","Wholesale trade and retail trade","Visible and invisible trade","Local and regional trade"],a:1,e:"Home (domestic) trade is divided into wholesale trade (producer to retailer) and retail trade (retailer to consumer)."},
+  {q:"A supermarket is an example of a:",o:["Wholesaler","Retail outlet","Market","Cooperative"],a:1,e:"A supermarket is a large self-service retail outlet selling a wide range of consumer goods."},
+  {q:"The main advantage of a sole proprietorship is:",o:["Limited liability","Easy access to large capital","Simple formation and full control by the owner","Perpetual succession"],a:2,e:"Sole proprietorships are simple to set up, require minimal regulation, and give the owner complete control over decisions and profits."},
+  {q:"Which document is sent by a seller to correct an overcharge on an invoice?",o:["Debit note","Credit note","Statement of account","Pro-forma invoice"],a:1,e:"A credit note is issued by the seller to reduce the amount owed by the buyer — e.g. to correct overcharging or accept returned goods."},
+  {q:"The primary market for securities is where:",o:["Previously issued shares are traded","Companies issue new shares to raise capital for the first time","Foreign currencies are exchanged","Commodities are traded"],a:1,e:"Primary market: companies issue new securities (IPO) directly to investors. Secondary market: investors trade existing securities."},
+  {q:"'Caveat emptor' in commerce means:",o:["Let the seller beware","Let the buyer beware — buyer assumes risk","Fair trade for all","Contract is binding"],a:1,e:"Caveat emptor: buyer purchases at own risk and should examine goods before buying."},
+  {q:"The main aim of the Consumer Protection Council (CPC) is to:",o:["Promote monopoly","Protect consumers from unfair trade practices and unsafe products","Regulate stock market","Set import tariffs"],a:1,e:"The CPC protects consumers against dangerous products, misleading advertising, and unfair trade practices."},
+  {q:"Depreciation in accounting is:",o:["An increase in asset value","The systematic allocation of an asset's cost over its useful life","Cash received from asset disposal","Profit from selling an asset"],a:1,e:"Depreciation spreads the cost of a tangible asset over its useful life, reflecting wear and tear."},
+  {q:"A franchise agreement grants the franchisee the right to:",o:["Manufacture any product","Operate a business using the franchisor's brand, system and support","Own the franchisor's company","Export goods freely"],a:1,e:"A franchise: the franchisee pays a fee to use the franchisor's established brand, business model, training and support."},
+],
+"IRS":[
+  {q:"The Quran was revealed over approximately:",o:["10 years","15 years","23 years","30 years"],a:2,e:"The Quran was revealed gradually over ~23 years (610–632 CE)."},
+  {q:"The Uthmanic codex (standardised Quran) was completed during the caliphate of:",o:["Abu Bakr (initiated) and finalised under Uthman","Umar ibn al-Khattab","Ali ibn Abi Talib","Muawiyah"],a:0,e:"Abu Bakr initiated collection; the standardised Uthmanic codex was finalised under Caliph Uthman."},
+  {q:"'Ijma' in Islamic jurisprudence means:",o:["Personal reasoning","Consensus of Muslim scholars on a legal issue","Prophetic teachings","Quranic legal verses"],a:1,e:"Ijma is the unanimous agreement of qualified Islamic scholars — one of the four sources of Islamic law."},
+  {q:"Riba (prohibited in Islam) refers to:",o:["Gambling","Usury/interest charged on loans","Eating pork","Lying"],a:1,e:"Riba is any unjust increase — particularly interest on loans. Forbidden in Quran 2:275."},
+  {q:"'Tawhid' in Islam means:",o:["The oneness/unity of Allah","Prophethood of Muhammad","Day of Judgement","Obligation of prayer"],a:0,e:"Tawhid is the central Islamic doctrine — the absolute oneness and uniqueness of Allah."},
+  {q:"'Sunnah' refers to:",o:["The Quran","Sayings, actions and approvals of Prophet Muhammad (SAW)","Islamic tax","Month of fasting"],a:1,e:"The Sunnah comprises authenticated sayings (Hadith), actions, and silent approvals of the Prophet."},
+  {q:"Zakat al-Fitr is paid:",o:["At the beginning of Ramadan","At the end of Ramadan before Eid prayer","After Hajj","On birth of a child"],a:1,e:"Zakat al-Fitr is obligatory charity paid before the Eid al-Fitr prayer marking the end of Ramadan."},
+  {q:"The Battle of Badr (624 CE) was significant because:",o:["It marked the conquest of Makkah","It was the first major military victory of Muslims","It ended Muslim persecution","It established the Islamic calendar"],a:1,e:"The Battle of Badr was Islam's first major battle and Muslim victory over the Quraysh."},
+  {q:"The five Islamic rulings (ahkam) include Mubah which means:",o:["Obligatory","Recommended","Permissible/neutral","Forbidden"],a:2,e:"Mubah = permissible/neutral — neither commanded nor prohibited."},
+  {q:"'Ummah' in Islam refers to:",o:["Mosque leadership","The global community of Muslims","Islamic scholars only","The Arab nation"],a:1,e:"Ummah is the worldwide Muslim community, transcending national and racial boundaries."},
+  {q:"The primary meaning of 'Jihad' in the Quran is:",o:["Holy war against non-Muslims","Striving/struggling in the path of Allah","Physical combat only","Spreading Islam by force"],a:1,e:"Jihad literally means 'striving'. The greater jihad is the internal struggle against one's ego and sin."},
+  {q:"Which Surah is known as 'the heart of the Quran'?",o:["Al-Fatiha","Al-Ikhlas","Ya-Sin","Al-Baqara"],a:2,e:"Surah Ya-Sin (Chapter 36) is called the 'heart of the Quran' per a Hadith of the Prophet."},
+  {q:"The five Maqasid al-Shariah protect which essentials?",o:["Life, Religion, Wealth, Political power, Land","Religion, Life, Intellect, Lineage, Property","Faith, Prayer, Charity, Fasting, Pilgrimage","Justice, Equality, Liberty, Security, Education"],a:1,e:"The five Maqasid: Religion (Deen), Life (Nafs), Intellect (Aql), Lineage (Nasl), Property (Maal)."},
+  {q:"The Isra and Miraj refers to:",o:["First revelation of the Quran","The Prophet's Night Journey from Makkah to Jerusalem and ascent to heaven","Migration to Madinah","Conquest of Makkah"],a:1,e:"Isra: night journey from Makkah to Jerusalem; Miraj: ascent through the heavens."},
+  {q:"'Amanah' in Islamic ethics means:",o:["Generosity","Trustworthiness and fulfilling responsibilities","Patience","Gratitude"],a:1,e:"Amanah = trustworthiness — keeping promises and fulfilling responsibilities faithfully."},
+  {q:"The four Sunni schools of jurisprudence (Madhabs) are:",o:["Hanafi, Maliki, Shafi'i, Hanbali","Hanafi, Shia, Sufi, Maliki","Sunni, Shia, Sufi, Ibadi","Quranic, Hadith, Ijma, Qiyas"],a:0,e:"The four Sunni Madhabs: Hanafi, Maliki, Shafi'i, and Hanbali — named after their founders."},
+  {q:"'Dhikr' in Islamic practice means:",o:["Ritual prayer (Salah)","Fasting","Remembrance of Allah through repeated phrases","Pilgrimage to Makkah"],a:2,e:"Dhikr is remembering Allah through repetition of phrases like SubhanAllah, Alhamdulillah, Allahu Akbar."},
+  {q:"'Shura' in Islamic governance means:",o:["Absolute rule by one leader","Consultation and deliberation in decision-making","Military governance","Rule by scholars only"],a:1,e:"Shura (consultation) requires leaders to seek counsel from the community before decisions."},
+  {q:"How many Surahs (chapters) are in the Quran?",o:["99","112","114","120"],a:2,e:"The Quran contains exactly 114 Surahs."},
+  {q:"Islamic inheritance law is called:",o:["Zakat rules","Mirath (Faraid)","Sadaqah law","Qisas"],a:1,e:"Mirath/Faraid prescribes fixed inheritance shares detailed in Surah An-Nisa (4:11-12)."},
+  {q:"The first revelation of the Quran was in:",o:["Cave Hira","Madinah","Al-Aqsa Mosque","The Kaaba"],a:0,e:"The first revelation ('Iqra') came to Prophet Muhammad in Cave Hira (Mount Nur) near Makkah in 610 CE."},
+  {q:"'Sadaqah' in Islam refers to:",o:["Obligatory annual charity","Voluntary charity given freely","The pilgrimage tax","Compensation for crimes"],a:1,e:"Sadaqah is voluntary charity given at any time — distinct from obligatory Zakat."},
+  {q:"The term 'Halal' means:",o:["Forbidden","Permissible under Islamic law","Obligatory","Disliked"],a:1,e:"Halal means permissible or lawful under Sharia. Haram = forbidden."},
+  {q:"The Hijri calendar is based on:",o:["The solar year","The lunar year","A combination of solar and lunar","The Prophet's birth year"],a:1,e:"The Islamic Hijri calendar is a purely lunar calendar of 12 months."},
+  {q:"The first Caliph of Islam after the Prophet's death was:",o:["Umar ibn al-Khattab","Uthman ibn Affan","Ali ibn Abi Talib","Abu Bakr al-Siddiq"],a:3,e:"Abu Bakr al-Siddiq (632–634 CE) was the first Caliph, chosen by consensus of the companions."},
+  {q:"'Ihram' refers to:",o:["The state of ritual purity for Salah","The sacred state and garment worn during Hajj or Umrah","The fast of Ramadan","The night prayer"],a:1,e:"Ihram is the sacred state (with special white garments) that pilgrims must enter before performing Hajj or Umrah."},
+  {q:"In Islamic law, 'Qiyas' means:",o:["Consensus","Analogical reasoning — applying rulings by analogy to new cases","Prophetic tradition","The Quran itself"],a:1,e:"Qiyas is the fourth source of Islamic law — reasoning by analogy to extend Quranic or Sunnah rulings to new situations."},
+  {q:"The Night Journey (Isra) took the Prophet to:",o:["Madinah","Mount Sinai","Al-Aqsa Mosque in Jerusalem","The Kaaba in Makkah"],a:2,e:"The Isra took Prophet Muhammad from the Masjid al-Haram (Makkah) to the Masjid al-Aqsa (Jerusalem)."},
+  {q:"How many rakats (units) are in the Fajr (dawn) prayer?",o:["2","3","4","5"],a:0,e:"Fajr consists of 2 obligatory (fard) rakats."},
+  {q:"'Tawbah' in Islam means:",o:["Prayer","Repentance and turning back to Allah","Fasting","The pilgrimage"],a:1,e:"Tawbah means sincere repentance — acknowledging sin, feeling remorse, and resolving not to repeat it."},
+  {q:"Which of the following is NOT one of the six pillars of Iman (faith)?",o:["Belief in Allah","Belief in the Angels","Belief in the Quran and all scriptures","Belief in Jihad as war"],a:3,e:"The six pillars of Iman: Allah, Angels, Holy Books, Prophets, Day of Judgement, Divine Decree (Qadar). 'Jihad as war' is not one."},
+  {q:"'Wudu' (ablution) is required before:",o:["Eating food","Performing Salah (prayer)","Reading any book","Entering a house"],a:1,e:"Wudu (ritual purification with water) is obligatory before performing Salah and touching the Quran."},
+  {q:"The Zamzam Well is located in:",o:["Madinah","Jerusalem","Makkah","Taif"],a:2,e:"The Zamzam Well is in the Masjid al-Haram in Makkah, near the Kaaba."},
+  {q:"The concept of 'Qadar' (Divine Decree) means:",o:["Free will without divine intervention","Allah's pre-ordainment of all events","Random fate without purpose","Human control over all outcomes"],a:1,e:"Qadar is belief in Allah's pre-ordainment — that He has decreed all things with His knowledge."},
+  {q:"Which of the following is a pillar of Hajj?",o:["Praying Tahajjud","Wuquf (standing at Arafat)","Paying Zakat al-Fitr","Fasting on the day of Arafat"],a:1,e:"Wuquf (standing at the plain of Arafat on 9th Dhul Hijjah) is the most essential pillar of Hajj."},
+  {q:"'Nifaq' in Islamic terminology means:",o:["Generosity","Hypocrisy — outwardly Muslim but inwardly disbelieving","Patience","Excessive worship"],a:1,e:"Nifaq means hypocrisy — showing faith outwardly while concealing disbelief. The Munafiqun are condemned in the Quran."},
+  {q:"The wife of Prophet Muhammad (SAW) who was the daughter of Abu Bakr was:",o:["Khadijah","Zaynab","Aisha","Umm Salama"],a:2,e:"Aisha bint Abi Bakr was the daughter of Abu Bakr al-Siddiq and became the Prophet's wife after Khadijah's death."},
+  {q:"The term 'Aqeedah' refers to:",o:["Islamic economics","Islamic creed/belief system","Islamic jurisprudence","Islamic history"],a:1,e:"Aqeedah is the Islamic creed — the set of foundational beliefs a Muslim must hold."},
+  {q:"Which chapter of the Quran is recited in every unit (rakat) of prayer?",o:["Al-Ikhlas","Al-Fatiha","Al-Baqara","Al-Falaq"],a:1,e:"Al-Fatiha (The Opening, Chapter 1) is recited in every rakat of Salah — it is the foundation of prayer."},
+  {q:"The Sunni and Shia split in Islam originated from a dispute over:",o:["The interpretation of the Quran","The direction of prayer (Qibla)","Succession to leadership after the Prophet's death","The number of daily prayers"],a:2,e:"The Sunni-Shia split originated from the question of who should succeed Prophet Muhammad — the community's choice (Abu Bakr) vs Ali's rightful claim by lineage."},
+  {q:"'Istihsan' in Islamic jurisprudence means:",o:["Following the Quran literally","Juristic preference — choosing a ruling that better serves justice over strict analogy","Consensus of scholars","Study of Hadith sciences"],a:1,e:"Istihsan allows a jurist to depart from strict Qiyas (analogy) in favour of a ruling that better achieves justice or removes hardship."},
+  {q:"The month in which Hajj takes place is:",o:["Ramadan","Shawwal","Dhul Hijjah","Muharram"],a:2,e:"Hajj takes place during the Islamic month of Dhul Hijjah (12th month), specifically on days 8–13."},
+  {q:"'Ghusl' (full ritual bath) is required after:",o:["Sleeping","Touching a non-Muslim","Janabah (major ritual impurity, e.g. after sexual relations or menstruation)","Eating meat"],a:2,e:"Ghusl is obligatory after Janabah — major ritual impurity arising from sexual relations, nocturnal emission, or the end of menstruation/postnatal bleeding."},
+  {q:"The term 'Shirk' in Islam means:",o:["Prayer","Associating partners with Allah — the gravest sin in Islam","Charity","Fasting"],a:1,e:"Shirk is the sin of polytheism or associating partners with Allah. It is described in the Quran as the unforgivable sin (4:48)."},
+  {q:"Which of the following is an example of 'Haram' food?",o:["Fish","Chicken slaughtered in the name of Allah","Pork","Lamb"],a:2,e:"Pork is explicitly forbidden (haram) in the Quran (2:173, 5:3, 6:145, 16:115)."},
+  {q:"The 99 Names of Allah are known as:",o:["Asma ul-Husna (the Most Beautiful Names)","Sifat al-Nabi","Al-Asmaul Kafi","Dhikr al-Asma"],a:0,e:"Asma ul-Husna (Most Beautiful Names) are the 99 names of Allah mentioned in the Quran and Sunnah."},
+  {q:"Which prophet is known as 'Kalimullah' (one who spoke directly to Allah)?",o:["Prophet Ibrahim","Prophet Isa","Prophet Musa","Prophet Muhammad"],a:2,e:"Prophet Musa (Moses) is called Kalimullah because Allah spoke to him directly on Mount Sinai."},
+  {q:"The Farewell Sermon (Khutbat al-Wada) was delivered by the Prophet in:",o:["2 AH","10 AH","8 AH","23 AH"],a:1,e:"The Prophet's Farewell Sermon was delivered during his last Hajj in 10 AH (632 CE) at Arafat."},
+  {q:"Islamic finance prohibits:",o:["Profit-sharing (Mudarabah)","Trade (Bay')","Interest (Riba)","Leasing (Ijarah)"],a:2,e:"Islamic finance prohibits Riba (interest/usury) and promotes profit-sharing, trade, and leasing as alternatives."},
+  {q:"'Fiqh' is best defined as:",o:["The Quran","Islamic jurisprudence — the detailed rulings derived from Sharia sources","Islamic history","The study of Hadith"],a:1,e:"Fiqh is the discipline of Islamic law — deriving specific legal rulings from the Quran, Sunnah, Ijma, and Qiyas."},
+  {q:"The concept of 'Nafs' in Islamic thought refers to:",o:["The body","The soul/self","The intellect","The heart (physical)"],a:1,e:"Nafs refers to the soul or self. The Quran describes stages of the Nafs: commanding evil (Nafs al-Ammara), self-reproaching (Nafs al-Lawwama), and at peace (Nafs al-Mutma'inna)."},
+],
+"CRS":[
+  {q:"The Trinity in Christian theology refers to:",o:["Three separate Gods","God as Father, Son and Holy Spirit — three persons in one God","Three prophets","Three books of the Bible"],a:1,e:"The Trinity: one God in three co-equal, co-eternal persons — Father, Son (Jesus), Holy Spirit."},
+  {q:"The Edict of Milan (313 AD) was significant because:",o:["It established the Pope's authority","It granted religious tolerance in the Roman Empire","It finalised the biblical canon","It condemned heresy"],a:1,e:"Constantine's Edict of Milan granted religious freedom, ending persecution of Christians."},
+  {q:"Which epistle is NOT undisputedly Pauline?",o:["Romans","Galatians","Hebrews","Philippians"],a:2,e:"The authorship of Hebrews is disputed — most scholars do not attribute it to Paul."},
+  {q:"The Nicene Creed was formulated in:",o:["325 AD","451 AD","380 AD","600 AD"],a:0,e:"The Council of Nicaea (325 AD) produced the Nicene Creed affirming Christ's full divinity."},
+  {q:"The Parable of the Prodigal Son best illustrates:",o:["Justice and punishment","God's unconditional love and forgiveness","The importance of obedience","The danger of wealth"],a:1,e:"The father's joyful reception of the returning son illustrates God's boundless mercy and forgiveness."},
+  {q:"'Justification by faith alone' (Sola Fide) is central to:",o:["The Council of Trent","The Protestant Reformation, especially Martin Luther","The Catholic Counter-Reformation","Eastern Orthodoxy"],a:1,e:"Sola Fide was the cornerstone of Luther's Reformation (1517)."},
+  {q:"The Beatitudes are found in:",o:["Matthew 5:3-12","Luke 6:20-26 only","John 3:16-21","Acts 2:1-13"],a:0,e:"The Beatitudes ('Blessed are...') are in Matthew 5:3-12 in the Sermon on the Mount."},
+  {q:"'Original sin' in Christianity is linked to:",o:["Cain killing Abel","Adam and Eve's disobedience in Genesis 3","The Tower of Babel","Sodom and Gomorrah"],a:1,e:"Original sin refers to inherited sinfulness from Adam and Eve's disobedience (Genesis 3)."},
+  {q:"Which New Testament book records the early church's growth?",o:["Revelation","Romans","Acts of the Apostles","Hebrews"],a:2,e:"Acts of the Apostles (by Luke) narrates the history of the early church from Pentecost onward."},
+  {q:"The Reformation (1517) was triggered by Luther's opposition to:",o:["Baptism","The sale of indulgences","Sunday worship","Biblical authority"],a:1,e:"Luther's 95 Theses attacked the corrupt sale of indulgences — payments to reduce punishment for sin."},
+  {q:"'Eschatology' in Christian theology is the study of:",o:["Angels","End times, death, judgement, heaven and hell","The church","Salvation"],a:1,e:"Eschatology deals with the ultimate destiny of humanity: death, resurrection, judgement, heaven, and hell."},
+  {q:"Which is NOT listed as a Fruit of the Spirit in Galatians 5:22-23?",o:["Joy","Peace","Wisdom","Gentleness"],a:2,e:"Galatians 5:22-23 lists: love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, self-control. Not wisdom."},
+  {q:"The Jerusalem Council (Acts 15) resolved whether:",o:["Gentiles needed circumcision and Mosaic Law to be saved","Jesus was truly God","Women could lead the church","Apostles had authority"],a:0,e:"The Jerusalem Council (~49 AD) decided Gentile converts did not need circumcision or full Torah observance."},
+  {q:"'Atonement' in Christianity refers to:",o:["Regular prayer","Reconciliation of humanity to God through Christ's sacrificial death","Baptism","Church membership"],a:1,e:"Atonement is reconciliation between God and humanity through Jesus Christ's death on the cross."},
+  {q:"Isaiah 7:14 foretells:",o:["The birth of Moses","The virgin birth of Jesus (Immanuel)","The exile to Babylon","The return from exile"],a:1,e:"Isaiah 7:14: 'The virgin will conceive and give birth to a son, and will call him Immanuel.'"},
+  {q:"Which is NOT one of the seven Catholic sacraments?",o:["Baptism","Confirmation","Ordination","Tithing"],a:3,e:"The seven sacraments: Baptism, Confirmation, Eucharist, Penance, Anointing of the Sick, Holy Orders, Matrimony. Not tithing."},
+  {q:"Pentecostalism emphasises:",o:["Infant baptism","Speaking in tongues (glossolalia) and baptism in the Holy Spirit","Strict liturgy","Salvation through works"],a:1,e:"Pentecostalism focuses on the baptism of the Holy Spirit evidenced by glossolalia (speaking in tongues) as in Acts 2."},
+  {q:"The Council of Chalcedon (451 AD) defined Christ as:",o:["Fully divine but not human","Fully human but not divine","Two persons in one body","One person with two natures: fully divine and fully human"],a:3,e:"Chalcedon: one person in two natures — fully divine and fully human — without confusion or separation."},
+  {q:"The Great Schism of 1054 AD divided Christianity into:",o:["Catholicism and Protestantism","Roman Catholicism and Eastern Orthodoxy","Evangelicalism and Catholicism","Lutheranism and Calvinism"],a:1,e:"The 1054 Great Schism split Christianity into the Roman Catholic Church and the Eastern Orthodox Church."},
+  {q:"'Sanctification' in Christianity refers to:",o:["Forgiveness at conversion","The ongoing process of being made holy through the Holy Spirit","Water baptism","Church membership"],a:1,e:"Sanctification is the continuing process of spiritual growth and transformation into Christ's likeness."},
+  {q:"The concept of 'grace' in Christianity means:",o:["Human effort to earn salvation","God's unmerited favour and love freely given to humanity","Strict adherence to the Law","Punishment for sin"],a:1,e:"Grace is God's free, undeserved gift of favour and salvation — not earned by human effort."},
+  {q:"Which of the Gospels is known as the 'Jewish Gospel'?",o:["Mark","Luke","Matthew","John"],a:2,e:"Matthew is called the Jewish Gospel — it emphasises Jesus as the fulfilment of Jewish prophecy and is addressed primarily to a Jewish audience."},
+  {q:"The term 'Parousia' refers to:",o:["The birth of Jesus","The Second Coming of Christ","The Ascension","Pentecost"],a:1,e:"Parousia (Greek: presence/coming) is the theological term for the expected Second Coming of Jesus Christ."},
+  {q:"The Old Testament prophet who was swallowed by a large fish is:",o:["Isaiah","Jeremiah","Jonah","Ezekiel"],a:2,e:"The Book of Jonah records that God sent a large fish to swallow Jonah after he fled from his calling."},
+  {q:"The doctrine of 'predestination' is most associated with:",o:["Martin Luther","John Wesley","John Calvin","Thomas Aquinas"],a:2,e:"John Calvin's doctrine of predestination holds that God has eternally elected those who will be saved."},
+  {q:"Which of the following is a Major Prophet in the Old Testament?",o:["Hosea","Amos","Isaiah","Joel"],a:2,e:"Major Prophets: Isaiah, Jeremiah, Lamentations, Ezekiel, Daniel. The others (Hosea, Amos, Joel) are Minor Prophets."},
+  {q:"The Lord's Prayer is recorded in:",o:["Luke 6 only","Matthew 6:9-13 (and Luke 11)","John 17","Acts 2"],a:1,e:"The Lord's Prayer ('Our Father...') is in Matthew 6:9-13 (Sermon on the Mount) and a shorter version in Luke 11."},
+  {q:"The theology of 'Liberation Theology' emphasises:",o:["Individual salvation only","God's preferential option for the poor and justice for the oppressed","Prosperity and material blessing","Strict political neutrality of the church"],a:1,e:"Liberation Theology (Latin America, 20th C) emphasises God's preferential concern for the poor and the church's role in social justice."},
+  {q:"Which of these books is in the Apocrypha (Deuterocanonical books)?",o:["Genesis","Daniel","1 Maccabees","Romans"],a:2,e:"1 Maccabees is in the Apocrypha/Deuterocanonical books — accepted by Catholics but not Protestants."},
+  {q:"Baptism in most Christian traditions symbolises:",o:["Membership in a political organisation","Death to sin and resurrection to new life in Christ","Good luck","Reaching adulthood"],a:1,e:"Baptism symbolises dying to sin (going under water) and rising to new life in Christ (coming up) — based on Romans 6:3-4."},
+  {q:"The 'kenosis' doctrine refers to:",o:["The resurrection of Christ","Christ's self-emptying of divine privileges in taking human form","The second coming","The ascension"],a:1,e:"Kenosis (Phil. 2:7): Christ 'emptied himself' by taking on human nature — voluntarily limiting divine prerogatives in the incarnation."},
+  {q:"Which of the following describes the Anglican Church?",o:["It is identical to Roman Catholicism","It broke from Rome under Henry VIII and holds a via media between Catholic and Protestant","It was founded by John Calvin","It denies the authority of the Bible"],a:1,e:"The Anglican/Episcopal Church separated from Rome under Henry VIII (1534) and occupies a middle way (via media) between Catholicism and Protestantism."},
+  {q:"The 'Decalogue' refers to:",o:["The ten plagues of Egypt","The Ten Commandments","The twelve tribes of Israel","The Beatitudes"],a:1,e:"The Decalogue (Greek: deka = ten, logos = word) is another name for the Ten Commandments (Exodus 20, Deuteronomy 5)."},
+  {q:"The transfiguration of Jesus is recorded in:",o:["John 3","Matthew 17","Acts 2","Revelation 1"],a:1,e:"The Transfiguration — where Jesus' appearance changed and Moses and Elijah appeared — is recorded in Matthew 17:1-9."},
+  {q:"According to John 3:16, God gave His Son so that:",o:["The Law might be fulfilled","Whoever believes in Him shall not perish but have eternal life","The temple might be rebuilt","Israel might be freed from Rome"],a:1,e:"John 3:16: 'For God so loved the world that He gave His one and only Son, that whoever believes in Him shall not perish but have eternal life.'"},
+  {q:"The concept of 'imago Dei' means humans are:",o:["Equal to God","Created in the image and likeness of God","Naturally sinless","Part of the divine being"],a:1,e:"Imago Dei (Latin: image of God) — Genesis 1:26-27 states humans are created in God's image, reflecting His rationality, morality, and creativity."},
+  {q:"The First Council of Constantinople (381 AD) affirmed:",o:["The divinity of Christ","The full divinity and personhood of the Holy Spirit","The authority of the Pope","The canon of the Bible"],a:1,e:"The 381 Council affirmed the full divinity of the Holy Spirit, completing the Trinitarian formula."},
+  {q:"Which of the following is a characteristic of the Gospel of John?",o:["Emphasis on parables","Focus on Jesus' miraculous birth","High Christology — presenting Jesus as the pre-existent divine Logos","Primarily addressed to a Roman audience"],a:2,e:"John's Gospel has the highest Christology — it opens 'In the beginning was the Word (Logos)' and emphasises Christ's divine nature throughout."},
+  {q:"The Epistle to the Romans was written to:",o:["Jewish Christians in Jerusalem","Gentile and Jewish Christians in Rome","The church in Corinth","Christians in Galatia"],a:1,e:"Romans was written by Paul to the mixed Jewish and Gentile Christian community in Rome (~57 AD)."},
+  {q:"'Agape' love in the New Testament refers to:",o:["Romantic love","Unconditional, self-giving divine love","Friendship love","Family love"],a:1,e:"Agape (Greek) is unconditional, sacrificial love — the love God has for humanity, demonstrated in Christ's death."},
+  {q:"The 'Exodus' event in the Old Testament refers to:",o:["The creation of the world","The escape of the Israelites from Egyptian slavery under Moses","The building of the Temple","The return from Babylonian exile"],a:1,e:"The Exodus (~13th C BC) is the defining event of Israelite faith — God liberating the enslaved Israelites from Egypt through Moses."},
+  {q:"Which of the following is a feature of Reformed (Calvinist) theology?",o:["Salvation can be lost","TULIP: Total depravity, Unconditional election, Limited atonement, Irresistible grace, Perseverance of the saints","All people will ultimately be saved","Faith and works are equally necessary for salvation"],a:1,e:"Reformed theology is summarised by the TULIP acrostic, emphasising God's sovereignty in salvation."},
+  {q:"The 'Social Gospel' movement in Christianity emphasises:",o:["Personal piety only","Applying Christian ethics to social problems like poverty, inequality and injustice","Evangelism only","Strict separation of church from social issues"],a:1,e:"The Social Gospel movement (19th–20th C) applied the teachings of Jesus to social problems, advocating for the poor and justice."},
+  {q:"The Ascension of Jesus occurred how many days after the Resurrection?",o:["3","7","40","50"],a:2,e:"Acts 1:3 records that Jesus appeared to his disciples for 40 days after the resurrection before the Ascension."},
+  {q:"Which of the following describes 'theocracy'?",o:["Rule by elected representatives","Government by divine authority or by religious leaders claiming to rule in God's name","Rule by the military","Rule by philosophers"],a:1,e:"Theocracy is a system of government where God or a deity is considered the supreme civil ruler, often administered by religious leaders."},
+  {q:"'Glossolalia' in Christian theology refers to:",o:["Healing the sick","Speaking in tongues","Raising the dead","Water baptism"],a:1,e:"Glossolalia is speaking in tongues — a spiritual gift described in Acts 2 and 1 Corinthians 12-14."},
+  {q:"Which apostle was known as 'doubting Thomas'?",o:["Thomas Aquinas","Thomas the Apostle","Thomas More","Thomas Becket"],a:1,e:"Thomas the Apostle initially refused to believe in the resurrection unless he saw Jesus' wounds (John 20:24-29)."},
+  {q:"The book of Revelation was written by:",o:["Paul","Peter","John of Patmos","Luke"],a:2,e:"Revelation was written by John of Patmos during his exile on the island of Patmos (~96 AD)."},
+  {q:"'Heresy' in Christian theology refers to:",o:["Correct Christian teaching","Belief or practice contrary to official church doctrine","Study of the Old Testament","A form of prayer"],a:1,e:"Heresy is any belief or practice that contradicts official church doctrine or the accepted faith."},
+  {q:"The 'Magnificat' is the song of:",o:["Mary, the mother of Jesus","Elizabeth","Zechariah","The angels at Jesus' birth"],a:0,e:"The Magnificat (Luke 1:46-55) is Mary's song of praise upon learning she would be the mother of Jesus."},
+  {q:"'Soteriology' in Christian theology is the study of:",o:["Angels","Salvation","The Church","The End Times"],a:1,e:"Soteriology (Greek: soteria = salvation) is the branch of theology studying the doctrine of salvation."},
+],
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let selectedSubs=[], questions=[], current=0, answers={}, flagged=new Set();
+let timerInterval=null, timeLeft=60*60;
+let studentName="", reviewIdx=0, lbTab='all';
+let examSubs=[];
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function shuffle(a){return [].concat(a).sort(function(){return Math.random()-.5;});}
+function fmt(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function pill(text,col){return`<span class="pill" style="background:${col}22;color:${col};border:1px solid ${col}44">${text}</span>`}
+
+// Build home subjects
+(function(){
+  const el=document.getElementById('home-subjects');
+  SUBJECTS.forEach(function(s){el.innerHTML+='<div class="pill" style="background:rgba(72,136,204,0.15);color:#4888cc;border:1px solid rgba(72,136,204,0.3);padding:6px 13px;font-size:.78rem">'+ICONS[s]+' '+s+'</div>';});
+})();
+
+// Build subject grid
+(function(){
+  const grid=document.getElementById('subject-grid');
+  SUBJECTS.forEach(function(s){
+    var btn=document.createElement('button');
+    btn.className='option-btn';btn.id=`sub-${s}`;
+    btn.style.cssText='margin-bottom:0;border-radius:11px;padding:13px 15px';
+    btn.innerHTML='<span style="font-size:18px">'+ICONS[s]+'</span><span style="font-size:.84rem;font-weight:500;flex:1">'+s+'</span><span class="check" style="display:none;color:#4ade80">✓</span>';
+    (function(sub,b){btn.onclick=function(){toggleSub(sub,b);};})(s,btn);
+    grid.appendChild(btn);
+  });
+})();
+
+function toggleSub(s,btn){
+  if(selectedSubs.includes(s)){
+    selectedSubs=selectedSubs.filter(function(x){return x!==s;});
+    btn.classList.remove('selected');btn.querySelector('.check').style.display='none';
+  } else {
+    if(selectedSubs.length>=4)return;
+    selectedSubs.push(s);
+    btn.classList.add('selected');btn.querySelector('.check').style.display='';
+  }
+  document.getElementById('sub-count').textContent=selectedSubs.length;
+  const sb=document.getElementById('start-btn');
+  if(selectedSubs.length){
+    sb.disabled=false;var totalQ=0;selectedSubs.forEach(function(s){totalQ+=(s==='English Language'?60:40);});
+    sb.textContent='Begin Exam — '+totalQ+' Questions';
+    const sum=document.getElementById('exam-summary');
+    sum.style.display='';
+    var numSubs2=selectedSubs.length;
+    var numQs2=0;selectedSubs.forEach(function(s){numQs2+=(s==='English Language'?60:40);});
+    sum.innerHTML='<span style="font-size:.8rem;color:#4ade80;font-weight:700">Exam Summary: </span><span style="font-size:.85rem;color:#7090b0">'+numSubs2+' subject'+(numSubs2>1?'s':'')+' × 40-60 Qs = </span><strong style="color:#d0e0f0">'+numQs2+' questions in 1 hour</strong>';
+  } else {
+    sb.disabled=true;sb.textContent='Select at least one subject';
+    document.getElementById('exam-summary').style.display='none';
+  }
+}
+
+function goSetup(){selectedSubs=[];SUBJECTS.forEach(function(s){var b=document.getElementById('sub-'+s);if(b){b.classList.remove('selected');b.querySelector('.check').style.display='none';}});document.getElementById('sub-count').textContent=0;document.getElementById('start-btn').disabled=true;document.getElementById('start-btn').textContent='Select at least one subject';document.getElementById('exam-summary').style.display='none';show('s-setup')}
+
+function goName(){show('s-name');setTimeout(function(){document.getElementById('student-name').focus();},200);}
+
+function confirmName(){
+  const n=document.getElementById('student-name').value.trim();
+  if(!n){document.getElementById('student-name').style.borderColor='#f87171';return}
+  studentName=n;startExam();
+}
+
+// ═══════════════════════════════════════════
+// EXAM
+// ═══════════════════════════════════════════
+function startExam(){
+  examSubs=[...selectedSubs];
+  questions=[];
+  let qidx=0;
+  examSubs.forEach(function(s){
+    const limit = s==="English Language" ? 60 : 40;
+    shuffle(ALL_Q[s]).slice(0,limit).forEach(function(q){var obj={};for(var k in q)obj[k]=q[k];obj.subject=s;obj.id='q'+(qidx++);questions.push(obj);});
+  });
+  questions=shuffle(questions);
+  answers={};flagged=new Set();current=0;timeLeft=60*60;
+  buildQGrid();renderQ();startTimer();show('s-exam');
+}
+
+function buildQGrid(){
+  const g=document.getElementById('q-grid');g.innerHTML='';
+  questions.forEach(function(_,i){
+    const b=document.createElement('button');
+    b.className='qnum';b.id=`qb-${i}`;b.textContent=i+1;
+    (function(idx){b.onclick=function(){current=idx;renderQ();};})(i);g.appendChild(b);
+  });
+  document.getElementById('q-total').textContent=questions.length;
+}
+
+function updateQGrid(){
+  questions.forEach(function(_,i){
+    var b=document.getElementById('qb-'+i);if(!b)return;
+    b.className='qnum';
+    if(i===current)b.classList.add('current');
+    else if(answers[questions[i].id]!==undefined)b.classList.add('answered');
+    if(flagged.has(questions[i].id)){b.textContent='🚩';b.classList.add('flagged')}
+    else{b.textContent=i+1;}
+  });
+}
+
+function renderQ(){
+  const q=questions[current];
+  document.getElementById('q-num').textContent=current+1;
+  document.getElementById('q-subject-tag').textContent=`${ICONS[q.subject]} ${q.subject}`;
+  document.getElementById('flagged-tag').style.display=flagged.has(q.id)?'':'none';
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('progress-fill').style.width=(((current+1)/questions.length)*100)+'%';
+
+  var oc=document.getElementById('options-container');oc.innerHTML='';
+  q.o.forEach(function(opt,i){
+    var b=document.createElement('button');b.className='option-btn';
+    if(answers[q.id]===i)b.classList.add('selected');
+    b.innerHTML='<span class="option-letter">'+String.fromCharCode(65+i)+'</span>'+opt;
+    (function(idx){b.onclick=function(){answers[q.id]=idx;renderQ();};})(i);
+    oc.appendChild(b);
+  });
+
+  const ac=Object.keys(answers).length;
+  document.getElementById('ans-count').textContent='✓'+ac;
+  document.getElementById('unans-count').textContent='○'+(questions.length-ac);
+  document.getElementById('prev-btn').disabled=current===0;
+
+  const isLast=current===questions.length-1;
+  document.getElementById('next-btn').style.display=isLast?'none':'';
+  document.getElementById('submit-btn').style.display=isLast?'':'none';
+
+  const fb=document.getElementById('flag-btn');
+  fb.style.background=flagged.has(q.id)?'rgba(240,150,50,0.15)':'';
+  fb.style.borderColor=flagged.has(q.id)?'#f09632':'';
+  fb.style.color=flagged.has(q.id)?'#f09632':'';
+  fb.textContent=flagged.has(q.id)?'🚩 Flagged':'🚩 Flag';
+
+  updateQGrid();
+}
+
+function prevQ(){if(current>0){current--;renderQ()}}
+function nextQ(){if(current<questions.length-1){current++;renderQ()}}
+function toggleFlag(){var q=questions[current];if(flagged.has(q.id)){flagged.delete(q.id);}else{flagged.add(q.id);}renderQ();}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(function(){
+    timeLeft--;
+    const el=document.getElementById('timer-display');
+    el.textContent='⏱ '+fmt(timeLeft);
+    el.className='timer '+(timeLeft<600?'danger':timeLeft<1200?'warning':'ok');
+    if(timeLeft<=0){clearInterval(timerInterval);doSubmit();}
+  },1000);
+  document.getElementById('timer-display').textContent='⏱ '+fmt(timeLeft);
+}
+
+function confirmSubmit(){
+  const unans=questions.length-Object.keys(answers).length;
+  if(unans>0&&!confirm(`You have ${unans} unanswered question${unans>1?'s':''}. Submit anyway?`))return;
+  doSubmit();
+}
+
+function doSubmit(){
+  clearInterval(timerInterval);
+  // Compute total marks: each subject is worth 100 marks
+  var totalMarks=0, earnedMarks=0;
+  examSubs.forEach(function(s){
+    var sq=questions.filter(function(q){return q.subject===s;});
+    var correct=sq.filter(function(q){return answers[q.id]===q.a;}).length;
+    var markPerQ=100/sq.length;
+    earnedMarks+=correct*markPerQ;
+    totalMarks+=100;
+  });
+  earnedMarks=Math.round(earnedMarks);
+  var score=questions.filter(function(q){return answers[q.id]===q.a;}).length;
+  var pct=Math.round((earnedMarks/totalMarks)*100);
+  try{saveScore(studentName,earnedMarks,totalMarks,pct,examSubs);}catch(e){}
+  showResult(score,earnedMarks,totalMarks,pct);
+}
+
+// ═══════════════════════════════════════════
+// RESULT
+// ═══════════════════════════════════════════
+function showResult(score,earnedMarks,totalMarks,pct){
+  const col=pct>=70?'#4ade80':pct>=50?'#fbbf24':'#f87171';
+  const circ=2*Math.PI*46;
+  const arc=document.getElementById('ring-arc');
+  arc.setAttribute('stroke',col);
+  // Show total marks score in ring
+  setTimeout(function(){arc.setAttribute('stroke-dasharray',(pct/100)*circ+' '+circ);},100);
+  document.getElementById('ring-pct').textContent=String(earnedMarks);
+  document.getElementById('ring-pct').setAttribute('fill',col);
+  // Change label from SCORE to /totalMarks
+  const ringLabel=document.querySelector('#score-ring text:last-child');
+  if(ringLabel){ringLabel.textContent='/'+totalMarks;}
+  document.getElementById('result-title').textContent=pct>=70?'Excellent! 🏆':pct>=50?'Good Effort! 📊':'Keep Going! 💪';
+  document.getElementById('result-sub').textContent=earnedMarks+' / '+totalMarks+' marks ('+score+' questions correct)';
+  document.getElementById('result-msg').style.color=col;
+  document.getElementById('result-msg').textContent=pct>=70?'You are JAMB ready — keep it up!':pct>=50?'Review your weak areas and try again.':'Consistent practice = exam success!';
+
+  const bd=document.getElementById('subject-breakdown');bd.innerHTML='<div style="font-size:.7rem;color:#354555;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:14px">Subject Breakdown (100 marks each)</div>';
+  examSubs.forEach(function(s){
+    var sq=questions.filter(function(q){return q.subject===s;});
+    var co=sq.filter(function(q){return answers[q.id]===q.a;}).length;
+    var markPerQ=100/sq.length;
+    const subMarks=Math.round(co*markPerQ);
+    const p=subMarks;
+    const c=p>=70?'#4ade80':p>=50?'#fbbf24':'#f87171';
+    bd.innerHTML+=`<div class="card" style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+        <span style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem"><span>${ICONS[s]}</span>${s}</span>
+        <span style="color:${c};font-weight:800;font-size:.88rem">${subMarks}/100 marks</span>
+      </div>
+      <div class="sub-bar"><div class="sub-fill" style="width:0%;background:${c}" data-w="${p}"></div></div>
+    </div>`;
+  });
+  setTimeout(function(){document.querySelectorAll('.sub-fill').forEach(function(el){el.style.width=el.dataset.w+'%';});},100);
+  show('s-result');
+}
+
+// ═══════════════════════════════════════════
+// REVIEW
+// ═══════════════════════════════════════════
+function goReview(){reviewIdx=0;renderReview();show('s-review')}
+function revMove(d){reviewIdx=Math.max(0,Math.min(questions.length-1,reviewIdx+d));renderReview()}
+
+function renderReview(){
+  const rq=questions[reviewIdx];
+  const ua=answers[rq.id],ok=ua===rq.a,un=ua===undefined;
+  document.getElementById('rev-cur').textContent=reviewIdx+1;
+  document.getElementById('rev-total').textContent=questions.length;
+  document.getElementById('rev-question').textContent=rq.q;
+  document.getElementById('rev-exp-text').textContent=rq.e;
+  document.getElementById('rev-tags').innerHTML=
+    pill(`${ICONS[rq.subject]} ${rq.subject}`,'#6090e0')+' '+
+    pill(un?'○ Not Answered':ok?'✓ Correct':'✗ Incorrect',un?'#607080':ok?'#4ade80':'#f87171');
+
+  const ro=document.getElementById('rev-options');ro.innerHTML='';
+  rq.o.forEach(function(opt,i){
+    const isC=i===rq.a,isU=i===ua;
+    let cls='option-btn';
+    if(isC)cls+=' correct';else if(isU&&!isC)cls+=' wrong';
+    ro.innerHTML+=`<div class="${cls}" style="cursor:default">
+      <span class="option-letter">${String.fromCharCode(65+i)}</span>
+      <span style="flex:1">${opt}</span>
+      ${isC?'<span>✓</span>':isU&&!isC?'<span>✗</span>':''}
+    </div>`;
+  });
+  document.getElementById('rev-prev').disabled=reviewIdx===0;
+  document.getElementById('rev-next').disabled=reviewIdx===questions.length-1;
+}
+
+// ═══════════════════════════════════════════
+// LEADERBOARD — localStorage fallback (works on all devices incl iOS)
+// ═══════════════════════════════════════════
+const LB_KEY='success-scholars-leaderboard';
+
+function lbLoad(){
+  try{
+    var v=localStorage.getItem(LB_KEY);
+    return v?JSON.parse(v):[];
+  }catch(e){return [];}
+}
+
+function lbSave(entries){
+  try{localStorage.setItem(LB_KEY,JSON.stringify(entries));}catch(e){}
+  // also try shared storage if available
+  try{
+    if(window.storage&&window.storage.set){
+      window.storage.set(LB_KEY,JSON.stringify(entries),true);
+    }
+  }catch(e){}
+}
+
+function saveScore(name,score,total,pct,subs){
+  var entries=lbLoad();
+  // also try to merge from shared storage
+  try{
+    if(window.storage&&window.storage.get){
+      var p=window.storage.get(LB_KEY,true);
+      if(p&&p.then){p.then(function(r){if(r&&r.value){try{
+        var shared=JSON.parse(r.value);
+        shared.forEach(function(se){
+          if(!entries.find(function(e){return e.ts===se.ts;}))entries.push(se);
+        });
+      }catch(ex){}}});}
+    }
+  }catch(e){}
+  entries.push({name:name,score:score,total:total,pct:pct,subs:subs,date:new Date().toISOString(),ts:Date.now()});
+  entries.sort(function(a,b){return b.pct-a.pct||b.ts-a.ts;});
+  if(entries.length>100)entries=entries.slice(0,100);
+  lbSave(entries);
+}
+
+function goLeaderboard(){
+  show('s-leaderboard');
+  document.getElementById('lb-loading').style.display='';
+  document.getElementById('lb-list').innerHTML='';
+  document.getElementById('lb-empty').style.display='none';
+  // try shared storage first, merge with local
+  var entries=lbLoad();
+  try{
+    if(window.storage&&window.storage.get){
+      var p=window.storage.get(LB_KEY,true);
+      if(p&&p.then){
+        p.then(function(r){
+          if(r&&r.value){try{
+            var shared=JSON.parse(r.value);
+            shared.forEach(function(se){
+              if(!entries.find(function(e){return e.ts===se.ts;}))entries.push(se);
+            });
+            entries.sort(function(a,b){return b.pct-a.pct||b.ts-a.ts;});
+          }catch(ex){}}
+          _renderLbEntries(entries);
+        }).catch(function(){_renderLbEntries(entries);});
+        return;
+      }
+    }
+  }catch(e){}
+  _renderLbEntries(entries);
+}
+
+function setLbTab(tab,el){
+  lbTab=tab;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  goLeaderboard();
+}
+
+function _renderLbEntries(allEntries){
+  document.getElementById('lb-loading').style.display='none';
+  var entries=allEntries.slice();
+  if(lbTab==='today'){
+    var today=new Date().toDateString();
+    entries=entries.filter(function(e){return new Date(e.date).toDateString()===today;});
+  }
+  entries.sort(function(a,b){return b.pct-a.pct||b.ts-a.ts;});
+  var list=document.getElementById('lb-list');list.innerHTML='';
+  if(!entries.length){document.getElementById('lb-empty').style.display='';return;}
+  document.getElementById('lb-empty').style.display='none';
+  entries.slice(0,50).forEach(function(e,i){
+    var rank=i+1;
+    var medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'<span style="color:#506880;font-size:.9rem">#'+rank+'</span>';
+    var col=e.pct>=70?'#4ade80':e.pct>=50?'#fbbf24':'#f87171';
+    var d=new Date(e.date);
+    var dateStr=d.toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'});
+    var subsStr=e.subs?e.subs.map(function(s){return ICONS[s]||'';}).join(''):'';
+    var numSubs=e.subs?e.subs.length:1;
+    list.innerHTML+='<div class="lb-row">'
+      +'<div class="lb-rank">'+medal+'</div>'
+      +'<div style="flex:1;min-width:0">'
+        +'<div class="lb-name">'+e.name+'</div>'
+        +'<div class="lb-meta">'+subsStr+' '+numSubs+' subject'+(numSubs>1?'s':'')+' · '+dateStr+'</div>'
+      +'</div>'
+      +'<div style="text-align:right">'
+        +'<div class="lb-score" style="color:'+col+'">'+e.score+'/'+e.total+'</div>'
+        +'<div class="lb-meta">'+e.pct+'% · '+(numSubs*100)+' max</div>'
+      +'</div>'
+    +'</div>';
+  });
+}
+</script>
+</body>
+</html>
